@@ -1,3 +1,21 @@
+> [!CAUTION]
+> **AI-generated, experimental project — use at your own risk.**
+>
+> **Full AI disclosure:** This entire project — including the Morphe patches, extension
+> code, filterlist builder, generated filterlist, reverse-engineering report,
+> documentation, and Git history — was created end-to-end by an AI coding agent
+> (DeepSeek V4.1 Flash running in the OpenCode harness) under the direction of
+> `cmdelite`. It was not written by a human software engineer and has not received a
+> professional security audit. AI-generated code and analysis can contain mistakes,
+> omissions, or hallucinations even when the build and tests pass.
+>
+> **Experimental status:** The patches and filterlist are experimental and provided
+> **as-is, without any warranty**. Applying them modifies Microsoft Edge and can break
+> functionality, cause crashes or data loss, block updates, weaken security protections,
+> or violate terms of service or laws in your jurisdiction. You are solely responsible
+> for reviewing the code, testing on a backup or non-critical device, and for any use or
+> consequences. If you do not accept this risk, do not use this project.
+
 # Edge Morphe Patches
 
 Community [Morphe](https://morphe.software) patches for **Microsoft Edge on Android**.
@@ -132,18 +150,46 @@ execution were used for the report.
 ## Credits and license
 
 Edge Morphe Patches is an independent community project. It is not affiliated with,
-endorsed by, or authored by Microsoft or the Morphe project. Microsoft Edge and Microsoft
+endorsed by, or authorized by Microsoft or the Morphe project. Microsoft Edge and Microsoft
 are trademarks of Microsoft Corporation.
 
-Significant portions are adapted from other browser-patch projects with thanks:
+This project would not exist without the following upstream authors and communities.
+Thank you to everyone who published browser patches, build tooling, research, and
+filterlists under free or open terms.
 
-- [quantavil/edge-morphe-patches](https://github.com/quantavil/edge-morphe-patches)
-- [weird-aftertaste/quetta-privacy-patches](https://github.com/weird-aftertaste/quetta-privacy-patches)
-- [beepboopmachine/brave-patches](https://github.com/beepboopmachine/brave-patches)
-- [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template) and [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)
-- the filterlist authors listed in [filterlist/README.md](filterlist/README.md)
+### Upstream code and patch projects
 
-See [CREDITS.md](CREDITS.md) for the detailed file-level mapping and licenses.
+- [quantavil/edge-morphe-patches](https://github.com/quantavil/edge-morphe-patches) — original Edge Morphe patch scaffold and compatibility model; starting points for telemetry elimination, notification blocking, package renaming, and Play Store update pinning.
+- [weird-aftertaste/quetta-privacy-patches](https://github.com/weird-aftertaste/quetta-privacy-patches) — substring host rewriting to `.invalid` placeholders, native-library endpoint rewriting, resource-level manifest hardening, and `QUERY_ALL_PACKAGES` removal.
+- [beepboopmachine/brave-patches](https://github.com/beepboopmachine/brave-patches) — Brave-style package/branding cloning, background-wakeup suppression, motion-sensor blocking, Incognito screenshot support, and URL tracking-parameter stripping (`UrlStripper`).
+- [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template) and [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) — project scaffold, Gradle build logic, extension bundling, `PatchListGenerator`, release workflow, README/patches-list generator, issue templates, and the Morphe NOTICE terms.
+- [ReVanced/revanced-patches](https://github.com/ReVanced/revanced-patches) — original ReVanced lineage recorded by the Morphe/ReVanced notices preserved in this repository.
+
+### Filterlist sources
+
+- [privacyfilters/Microsoft-Blocker](https://codeberg.org/privacyfilters/Microsoft-Blocker) ([GitHub mirror](https://github.com/privacyfilters/Microsoft-Blocker)) — Microsoft No-Microsoft, Proper, and Lite blocklists and whitelists.
+- [HaGeZi DNS blocklists](https://github.com/hagezi/dns-blocklists) — Microsoft native tracker rules and reference material.
+- [winkler-winsen/microsoft-telemetry-blocklist-BSI-](https://github.com/winkler-winsen/microsoft-telemetry-blocklist-BSI-) — BSI Windows 10 telemetry blocklist.
+- [pschneider1968/pihole-bl-msft-telemetry-bsi](https://github.com/pschneider1968/pihole-bl-msft-telemetry-bsi) — BSI Microsoft telemetry list.
+- [crazy-max/WindowsSpyBlocker](https://github.com/crazy-max/WindowsSpyBlocker) — Windows telemetry hosts (`hosts/spy` and `hosts/extra`; `hosts/update` intentionally excluded).
+- [kevle1/windows-telemetry-blocklist](https://github.com/kevle1/windows-telemetry-blocklist) — Windows telemetry domains.
+- [tildebyte gist: Microsoft tracking domains blocklist](https://gist.github.com/tildebyte/b70ea62e38832197c07ac046899f25c8) — additional tracking domains.
+- [Microsoft Edge security endpoints](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-endpoints) and [Microsoft Windows privacy endpoints](https://learn.microsoft.com/en-us/windows/privacy/manage-windows-endpoints) — documentation captures used for functional allow exceptions and architecture reference.
+- The 22-domain Edge telemetry/attribution/rewards hard-deny set was compiled from this repository's static analysis of Edge 159 and the Adjust SDK endpoints documented in [docs/edge-re-report.md](docs/edge-re-report.md).
+
+### Research and design references (no code copied)
+
+- [prasetyodedy/android-browser-debloat](https://github.com/prasetyodedy/android-browser-debloat) — Edge/Copilot MDM debloat notes and browser-bloat methodology.
+- [matthewclso/chrome-morphe](https://github.com/matthewclso/chrome-morphe) — Chromium patch design and behavior-contract approach.
+- [Eziscar/Firefox-Enhanced](https://github.com/Eziscar/Firefox-Enhanced) — browser patch organization and debloat ideas.
+- [RainbowGravity/firefox-accent-patches](https://github.com/RainbowGravity/firefox-accent-patches) — patch-structure and documentation reference.
+
+### Verification tools
+
+- [Morphe Patcher / Morphe Desktop CLI](https://github.com/MorpheApp/morphe-desktop), [jadx](https://github.com/skylot/jadx), [apktool](https://apktool.org/), Android SDK `aapt2`, and the Morphe SDK verification step were used to build, analyse, and validate the patches. Their code is not bundled in this repository.
+
+See [CREDITS.md](CREDITS.md) for the detailed file-level mapping, license notes, and each
+source's treatment in the filterlist.
 
 Licensed under the [GNU General Public License v3.0](LICENSE). See [NOTICE](NOTICE) for the
 Morphe name restriction.
