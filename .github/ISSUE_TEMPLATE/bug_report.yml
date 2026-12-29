@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a patch failure, crash, regression or broken Edge feature.
+title: "bug: "
+labels: ["Bug report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # Edge Morphe Patches bug report
+
+        Before creating a new bug report, please keep the following in mind:
+
+        - **Do not submit a duplicate bug report**: Search for existing bug reports [here](https://github.com/cmdelite/edge-morphe-patches/issues?q=is%3Aissue).
+        - Include the exact Microsoft Edge version and the patches you selected.
+  - type: input
+    attributes:
+      label: Edge version and APK source
+      description: For example `159.0.4402.85 (440208505)`, APKMirror standalone arm64 APK.
+      placeholder: "159.0.4402.85 (440208505) from APKMirror"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Enabled patches and options
+      description: List the patches you applied and any options (for example packageName or appLabel).
+      placeholder: |
+        Default patches only
+        - Change package name: packageName=com.microsoft.emmx.clone, appLabel=Edge Clone
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Bug description
+      description: |
+        - Describe your bug in detail
+        - Add steps to reproduce the bug if possible (Step 1. ... Step 2. ...)
+        - Add images and videos if possible
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Error logs
+      description: Attach the Morphe patcher log / result JSON and capture app crashes with `adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION"`.
+      render: shell
+  - type: textarea
+    attributes:
+      label: Solution
+      description: If applicable, add a possible solution to the bug.
+  - type: textarea
+    attributes:
+      label: Additional context
+      description: Add additional context here.
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Acknowledgements
+      description: Your bug report will be closed if you don't follow the checklist below.
+      options:
+        - label: I have checked all open and closed bug reports and this is not a duplicate.
+          required: true
+        - label: I have chosen an appropriate title.
+          required: true
+        - label: All requested information has been provided properly.
+          required: true
