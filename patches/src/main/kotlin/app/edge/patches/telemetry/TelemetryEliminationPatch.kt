@@ -8,6 +8,7 @@
 package app.edge.patches.telemetry
 
 import app.edge.patches.shared.Constants
+import app.edge.patches.shared.neutralizeResidualDexHosts
 import app.edge.patches.shared.rewriteHosts
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -50,7 +51,8 @@ val telemetryEliminationPatch = bytecodePatch(
         "containing Adjust, OneCollector, Vortex, AppCenter and MSN telemetry hosts to " +
         "non-resolvable '.invalid' placeholders (including full URL literals), disables " +
         "Adjust initialisation and tracking entry points, short-circuits the UMA recorder, " +
-        "and strips the matching endpoints from native lib*.so files.",
+        "and strips the matching endpoints from native lib*.so files, assets (including the " +
+        "PDF WebAssembly module) and raw dex string pools.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
@@ -142,5 +144,15 @@ val telemetryEliminationPatch = bytecodePatch(
                 "adjustManager=$adjustManagerPatched, adjustMethods=$adjustMethodsPatched, " +
                 "umaMethods=$umaMethodsPatched"
         )
+    }
+
+    finalize {
+        // Classes moved to the new dex leave their original host literals behind in the
+        // source dex string pools. Rewrite those residual copies in place so no telemetry
+        // host survives anywhere in the final APK.
+        val residual = neutralizeResidualDexHosts(TELEMETRY_HOSTS)
+        if (residual > 0) {
+            logger.info("Neutralised $residual residual telemetry host string(s) in original dex pools")
+        }
     }
 }

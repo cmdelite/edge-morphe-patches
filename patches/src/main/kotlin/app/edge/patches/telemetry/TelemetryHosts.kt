@@ -24,7 +24,10 @@ internal val TELEMETRY_HOSTS = deadHosts(
     "dc.services.visualstudio.com",
     // Microsoft Edge / MSN telemetry beacon.
     "browser.events.data.msn.com",
-    // Adjust attribution SDK endpoints used by com.microsoft.edge.adjust.
+    // Adjust attribution SDK endpoints used by com.microsoft.edge.adjust, plus the bare
+    // domains used by the SDK's link resolution suffix checks.
+    "adjust.com",
+    "adjust.io",
     "subscription.adjust.com",
     "subscription.adjust.io",
     "app.adjust.com",
