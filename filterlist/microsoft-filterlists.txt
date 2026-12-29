@@ -1,0 +1,9 @@
+https://github.com/hagezi/dns-blocklists
+https://github.com/privacyfilters/Microsoft-Blocker
+https://github.com/winkler-winsen/microsoft-telemetry-blocklist-BSI-
+https://github.com/pschneider1968/pihole-bl-msft-telemetry-bsi
+https://github.com/crazy-max/WindowsSpyBlocker
+https://github.com/kevle1/windows-telemetry-blocklist
+https://gist.github.com/tildebyte/b70ea62e38832197c07ac046899f25c8
+https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-endpoints
+https://learn.microsoft.com/en-us/windows/privacy/manage-windows-endpoints

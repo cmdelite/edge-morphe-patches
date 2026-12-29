@@ -1,0 +1,72 @@
+#
+# .adnxs.com
+m.adnxs.com
+secure.adnxs.com
+#
+# .akadns.net
+fe2.update.microsoft.com.akadns.net
+lb1.www.ms.akadns.net
+schemas.microsoft.akadns.net
+sls.update.microsoft.com.akadns.net
+statsfe2.update.microsoft.com.akadns.net
+#
+# .atdmt.com
+aidps.atdmt.com
+c.atdmt.com
+cdn.atdmt.com
+db3aqu.atdmt.com
+ec.atdmt.com
+view.atdmt.com
+#
+# .bing.net
+telemetry.appex.bing.net
+#
+# .cloudapp.net
+compatexchange.cloudapp.net
+#
+# .hotmail.com
+m.hotmail.com
+#
+# .live.com
+s.gateway.messenger.live.com
+#
+# .microsoft-hohm.com
+feedback.microsoft-hohm.com
+#
+# .microsoft.com
+## From https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-endpoints
+## "These endpoints manage the reading and writing of synced data, rights management
+## for secure data, and notifying the browser when new sync data is available.
+## Microsoft Edge sync service endpoints"
+##
+## If you use Edge at all (I do not), I'd highly recommend NOT blocking this 
+edge.microsoft.com
+#
+# .msftconnecttest.com
+ipv6.msftconnecttest.com
+www.msftconnecttest.com
+#
+#.nsatc.net
+choice.microsoft.com.nsatc.net
+fe3.delivery.dsp.mp.microsoft.com.nsatc.net
+i1.services.social.microsoft.com.nsatc.net
+oca.telemetry.microsoft.com.nsatc.net
+sqm.telemetry.microsoft.com.nsatc.net
+telecommand.telemetry.microsoft.com.nsatc.net
+vortex-bn2.metron.live.com.nsatc.net
+vortex-cy2.metron.live.com.nsatc.net
+vortex-win.data.metron.live.com.nsatc.net
+watson.telemetry.microsoft.com.nsatc.net
+#
+#.skype.com
+apps.skype.com
+pricelist.skype.com
+ui.skype.com
+#
+# .v0cdn.net
+cs1.wpc.v0cdn.net
+#
+# .windows.com
+cache.datamart.windows.com
+db3wns2011111.wns.windows.com
+feedback.windows.com
