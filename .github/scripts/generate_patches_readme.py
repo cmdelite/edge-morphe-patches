@@ -115,9 +115,19 @@ def anchor(name):
     return slug.replace(" ", "-")
 
 
-def play_store_link(package_name):
-    """Generate Google Play Store URL from package name."""
-    return f"https://play.google.com/store/apps/details?id={package_name}"
+# APKMirror app pages used for the package link in the README index table.
+APKMIRROR_LINKS = {
+    "com.microsoft.emmx": "https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/",
+    "com.microsoft.emmx.canary": "https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge-canary/",
+}
+
+
+def apkmirror_link(package_name):
+    """Generate the APKMirror URL for a package, falling back to an APKMirror search."""
+    return APKMIRROR_LINKS.get(
+        package_name,
+        f"https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s={package_name}",
+    )
 
 
 def app_icon(package_name, size, *, inline=False):
@@ -169,7 +179,7 @@ def existing_icons(readme_text):
     found = {}
     for line in readme_text.splitlines():
         img = re.search(r'<img src="([^"]*)"', line)
-        package = re.search(r"\[`([^`]+)`\]\(https://play\.google\.com/", line)
+        package = re.search(r"\[`([^`]+)`\]\(https://(?:www\.)?apkmirror\.com/", line)
         if img and package:
             found[unescape(package.group(1))] = unescape(img.group(1))
     return found
@@ -300,7 +310,7 @@ def index_row(index, app_name, package_name, count, labels):
         app_cell = f"{icon} {app_cell}"
     version_cell = ", ".join(f"`{escape(label)}`" for label in labels) if labels else "—"
     package_cell = (
-        f"[`{escape(package_name, quote=False)}`]({play_store_link(package_name)})"
+        f"[`{escape(package_name, quote=False)}`]({apkmirror_link(package_name)})"
         if package_name
         else "—"
     )

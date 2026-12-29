@@ -61,8 +61,8 @@ require fingerprint updates.
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Microsoft Edge**](PATCHES.md#microsoft-edge-commicrosoftemmx) | 16 | `159.0.4402.85` | [`com.microsoft.emmx`](https://play.google.com/store/apps/details?id=com.microsoft.emmx) |
-| 2 | [**Microsoft Edge Canary**](PATCHES.md#microsoft-edge-canary-commicrosoftemmxcanary) | 16 | `experimental 159.0.4399.0` | [`com.microsoft.emmx.canary`](https://play.google.com/store/apps/details?id=com.microsoft.emmx.canary) |
+| 1 | [**Microsoft Edge**](PATCHES.md#microsoft-edge-commicrosoftemmx) | 16 | `159.0.4402.85` | [`com.microsoft.emmx`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/) |
+| 2 | [**Microsoft Edge Canary**](PATCHES.md#microsoft-edge-canary-commicrosoftemmxcanary) | 16 | `experimental 159.0.4399.0` | [`com.microsoft.emmx.canary`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge-canary/) |
 <!-- PATCHES_END -->
 
 - [PATCHES.md](PATCHES.md) contains the generated full list with descriptions and options.
