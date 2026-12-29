@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/cmdelite/edge-morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-29)
+
+### 🐛 Bug Fixes
+
+* **patches:** correct inverted flag and privacy hook branches ([24f62ea](https://github.com/cmdelite/edge-morphe-patches/commit/24f62ea39b397fc62cafcb2c11baf316a6d14b41))
+
 ## 1.0.0 (2026-12-29)
 
 ### ✨ New Features
