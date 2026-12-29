@@ -145,7 +145,7 @@ private fun hookFlagEvaluator(evaluator: FlagEvaluator) {
             iget-boolean t1, p0, $defaultField
             invoke-static {t0, t1}, ${Constants.EDGE_POLICY_CLASS}->resolveFlag(Ljava/lang/String;Z)I
             move-result t1
-            if-gez t1, :unmanaged
+            if-ltz t1, :unmanaged
             return t1
         """.trimIndent(),
         ExternalLabel("unmanaged", method.implementation!!.instructions.first()),

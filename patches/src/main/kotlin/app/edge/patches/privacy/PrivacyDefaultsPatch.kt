@@ -25,7 +25,7 @@ private fun MutableMethod.hookBooleanRead() {
         """
             invoke-static {p1}, ${Constants.EDGE_POLICY_CLASS}->privacyBool(Ljava/lang/String;)I
             move-result t0
-            if-gez t0, :original
+            if-ltz t0, :original
             return t0
         """.trimIndent(),
         ExternalLabel("original", implementation!!.instructions.first()),
@@ -42,7 +42,7 @@ private fun MutableMethod.hookIntegerRead() {
         """
             invoke-static {p1}, ${Constants.EDGE_POLICY_CLASS}->privacyInt(Ljava/lang/String;)I
             move-result t0
-            if-gez t0, :original
+            if-ltz t0, :original
             return t0
         """.trimIndent(),
         ExternalLabel("original", implementation!!.instructions.first()),
