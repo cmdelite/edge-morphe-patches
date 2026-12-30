@@ -1,9 +1,11 @@
 package app.edge.patches.notifications
 
 import app.edge.patches.shared.Constants
+import app.edge.patches.shared.disableManifestComponents
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.returnEarly
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -25,6 +27,22 @@ private const val WALLET_NOTIFICATION_MANAGER_CLASS =
     "Lorg/chromium/chrome/browser/edge_wallet_notification/EdgeWalletNotificationManager;"
 
 private val logger = Logger.getLogger("DisableNewsNotificationsPatch")
+
+private val newsNotificationComponents = resourcePatch {
+    execute {
+        val disabled = disableManifestComponents(
+            listOf(
+                "Lorg/chromium/chrome/browser/edge_bing_notification/BingNotificationReceiver;",
+                "Lorg/chromium/chrome/browser/edge_bing_notification/NotificationIntentDispatcherActivity;",
+                "Lorg/chromium/chrome/browser/edge_newswidget/NewsWidgetProvider;",
+                "Lorg/chromium/chrome/browser/edge_newswidget/NewsWidgetProxy;",
+                "Lorg/chromium/chrome/browser/edge_topsiteswidget/TopSitesWidgetProvider;",
+                "Lorg/chromium/chrome/browser/edge_topsiteswidget/TopSitesWidgetProxy;",
+            )
+        )
+        logger.info("Disabled news/notification manifest components: ${disabled.joinToString()}")
+    }
+}
 
 private fun MutableClass.shortCircuitMethod(name: String, returnType: String = "V"): Boolean {
     val method: MutableMethod = methods.firstOrNull {
@@ -49,7 +67,8 @@ val disableNewsNotificationsPatch = bytecodePatch(
         "with an empty token so Chromium's JNI callback lifetime checks stay satisfied.",
     default = true,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
+    dependsOn(newsNotificationComponents)
 
     execute {
         var servicePatched = false
@@ -66,8 +85,8 @@ val disableNewsNotificationsPatch = bytecodePatch(
                         if (method.returnType == "V" && method.parameterTypes.size == 1) {
                             // Chromium's JniOnceCallback enforces LifetimeAssert cleanup.
                             // Returning without invoking the callback leaves the native
-                            // side waiting and can crash in debug/Canary builds, so hand
-                            // back an empty token through the Callback interface.
+                            // side waiting and can crash in debug builds, so hand back
+                            // an empty token through the Callback interface.
                             method.addInstructions(
                                 0,
                                 """

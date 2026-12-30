@@ -27,24 +27,6 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
@@ -70,24 +52,6 @@
                 "ARM64_V8A": 440208505
               },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": null,
               "description": null
             }
@@ -121,24 +85,6 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": [
@@ -161,6 +107,93 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Disable Copilot and AI features",
+      "description": "Aggressively removes Copilot and Edge AI surfaces: pins Edge's Copilot gate methods to unavailable, hides AI and Copilot settings entries, locks Copilot preferences off through PrefService, and disables Copilot activities, services, receivers and file providers in the manifest.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable NTP weather and cards",
+      "description": "Aggressively removes New Tab Page widgets: forces the Edge weather widget GONE on every visibility update, forces NtpCardView and NtpCardCarouselView hidden, hides related settings entries, and locks ntp.show_cards / NTP snippet preferences off through PrefService.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Password Manager",
+      "description": "Aggressively removes Edge Password Manager and its autofill integration: stubs the password settings bridge, disables the autofill service and password activities in the manifest, hides password/autofill settings entries, and locks password-related preferences off through PrefService.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "Disable Play Store updates",
@@ -187,31 +220,13 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
     },
     {
       "name": "Disable Rewards and MSN news feed",
-      "description": "Prevents the Microsoft Rewards referral page from being opened, blocks the MSN news feed WebView from loading content on the New Tab Page, and hides the personalized NTP card carousel.",
+      "description": "Prevents the Microsoft Rewards referral page from being opened, blocks the MSN news feed WebView and thin/normal feed views from loading or showing content on the New Tab Page, hides the “News and more” tip button, and hides the personalized NTP card carousel.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -234,10 +249,19 @@
               "description": null
             }
           ]
-        },
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Wallet, shopping and campaigns",
+      "description": "Aggressively removes Edge Wallet, shopping price-tracking and campaign surfaces: stubs the widget-pin campaign receiver, wallet notification manager and price-drop notification bridge, hides related settings entries, locks payment/card and price-tracking preferences off through PrefService, and disables price-drop activities and the campaign receiver in the manifest.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
         {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
           "description": null,
           "apkFileType": "APK",
           "appIconColor": "#0F6CBD",
@@ -245,9 +269,11 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
               "minSdk": null,
               "description": null
             }
@@ -281,24 +307,6 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
@@ -328,10 +336,19 @@
               "description": null
             }
           ]
-        },
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable shared links and Read Aloud",
+      "description": "Aggressively removes Edge shared links and Read Aloud: disables shared-link feature detection and preloads, stubs the Read Aloud bridge and service start, hides related settings entries, locks Read Aloud preferences off through PrefService, and disables the shared-links activity and Read Aloud service in the manifest.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
         {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
           "description": null,
           "apkFileType": "APK",
           "appIconColor": "#0F6CBD",
@@ -339,9 +356,11 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
               "minSdk": null,
               "description": null
             }
@@ -375,24 +394,6 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
@@ -418,24 +419,6 @@
                 "ARM64_V8A": 440208505
               },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": null,
               "description": null
             }
@@ -469,24 +452,6 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
@@ -512,24 +477,6 @@
                 "ARM64_V8A": 440208505
               },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": null,
               "description": null
             }
@@ -563,24 +510,6 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
@@ -610,31 +539,13 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
     },
     {
-      "name": "Strip telemetry endpoints from native libraries",
-      "description": "Rewrites telemetry, crash-reporting and attribution hostnames embedded in lib*.so (which bytecode patches cannot reach) to equal-length non-resolvable '.invalid' placeholders. Used by Telemetry elimination, and safe to select on its own. libchrome.so is rewritten in place without changing its size.",
+      "name": "Strip telemetry endpoints from native libraries and assets",
+      "description": "Rewrites telemetry, crash-reporting and attribution hostnames embedded in lib*.so files and assets (including the PDF bundle WebAssembly module) to equal-length non-resolvable '.invalid' placeholders. Used by Telemetry elimination, and safe to select on its own. Binary offsets and file sizes are preserved.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -653,24 +564,6 @@
                 "ARM64_V8A": 440208505
               },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": null,
               "description": null
             }
@@ -704,31 +597,13 @@
               "description": null
             }
           ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
-              "minSdk": null,
-              "description": null
-            }
-          ]
         }
       ],
       "options": []
     },
     {
       "name": "Telemetry elimination",
-      "description": "Neutralises Edge telemetry and attribution: rewrites every dex string containing Adjust, OneCollector, Vortex, AppCenter and MSN telemetry hosts to non-resolvable '.invalid' placeholders (including full URL literals), disables Adjust initialisation and tracking entry points, short-circuits the UMA recorder, and strips the matching endpoints from native lib*.so files.",
+      "description": "Neutralises Edge telemetry and attribution: rewrites every dex string containing Adjust, OneCollector, Vortex, AppCenter and MSN telemetry hosts to non-resolvable '.invalid' placeholders (including full URL literals), disables Adjust initialisation and tracking entry points, short-circuits the UMA recorder, and strips the matching endpoints from native lib*.so files, assets (including the PDF WebAssembly module) and raw dex string pools.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -747,24 +622,6 @@
                 "ARM64_V8A": 440208505
               },
               "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        },
-        {
-          "packageName": "com.microsoft.emmx.canary",
-          "name": "Microsoft Edge Canary",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4399.0",
-              "versionCodes": null,
-              "isExperimental": true,
               "minSdk": null,
               "description": null
             }

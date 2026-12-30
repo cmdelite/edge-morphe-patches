@@ -118,7 +118,6 @@ def anchor(name):
 # APKMirror app pages used for the package link in the README index table.
 APKMIRROR_LINKS = {
     "com.microsoft.emmx": "https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/",
-    "com.microsoft.emmx.canary": "https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge-canary/",
 }
 
 

@@ -27,7 +27,7 @@ val removeQueryAllPackagesPatch = resourcePatch(
         "integration features.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         document("AndroidManifest.xml").use { document ->

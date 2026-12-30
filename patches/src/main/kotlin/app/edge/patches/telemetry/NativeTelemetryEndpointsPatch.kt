@@ -36,7 +36,7 @@ val nativeTelemetryEndpointsPatch = rawResourcePatch(
         "preserved.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         var changedFiles = 0

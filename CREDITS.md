@@ -15,12 +15,12 @@ upstream license terms, which are GPL-3.0-compatible.
 
 - Repository: <https://github.com/quantavil/edge-morphe-patches>
 - License: GNU General Public License v3.0
-- Used for: the original Edge patch scaffold and Edge Stable/Canary compatibility model;
+- Used for: the original Edge patch scaffold and Edge Stable compatibility model;
   starting points for telemetry elimination, notification blocking, package-name changes and
   Play Store update pinning.
 - Files or areas influenced:
   - `patches/src/main/kotlin/app/edge/patches/shared/Constants.kt` - Edge package/version
-    compatibility structure, updated for Edge `159.0.4402.85` and Canary `159.0.4399.0`.
+    compatibility structure, updated for Edge Stable `159.0.4402.85`.
   - `patches/src/main/kotlin/app/edge/patches/telemetry/TelemetryEliminationPatch.kt` -
     started from quantavil's Edge telemetry patch, then rewritten around Quetta's host-rewrite
     helpers and additional Adjust/UMA/native targets.

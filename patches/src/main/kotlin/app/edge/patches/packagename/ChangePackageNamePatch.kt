@@ -98,7 +98,7 @@ val changePackageNamePatch = resourcePatch(
         "package. Defaults to <original package>.morphe when no package name is supplied.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     val targetPackageName by stringOption(
         key = "packageName",

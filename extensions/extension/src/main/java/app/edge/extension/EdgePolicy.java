@@ -69,6 +69,7 @@ public final class EdgePolicy {
             "msEdgeVideoSummarizationV2",
 
             // Feeds, news and promotional notifications.
+            "msEdgeAndroidThinWebViewMigration",
             "msEdgeFeedClientRedirectionMobile",
             "msEdgeFeedImpressionTriggerMobile",
             "msEdgeFeedSSRMobileForNonSigninUser",
@@ -127,6 +128,7 @@ public final class EdgePolicy {
             "feedclientredirection",
             "feedimpressiontrigger",
             "feedssr",
+            "thinwebviewmigration",
             "ntpcard",
             "ntpimpressiontrigger",
             "defaultbrowserpromo",
@@ -266,5 +268,277 @@ public final class EdgePolicy {
             return ETP_STRICT;
         }
         return value;
+    }
+
+    // ---------------------------------------------------------------------
+    // Opt-in bloat removal helpers. Each helper is only called from the
+    // bytecode hook installed by its matching opt-in patch, so leaving the
+    // patch unselected keeps these surfaces untouched.
+    // ---------------------------------------------------------------------
+
+    private static boolean inSet(Set<String> set, String key) {
+        return key != null && set.contains(key);
+    }
+
+    private static final Set<String> NTP_CARDS_HIDDEN_PREFERENCES = unmodifiableSet(
+            "weather",
+            "weather_widget",
+            "ntp_weather",
+            "news",
+            "news_feed",
+            "feed",
+            "ntp_cards",
+            "ntp_card",
+            "msn_news",
+            "news_feed_toggle",
+            "news_feed_category",
+            "news_source_perf",
+            "news_interest_perf",
+            "news_feed_footer",
+            "weather_widget_toggle",
+            "weather_gps_detection_toggle",
+            "temperature_pref",
+            "region_and_language",
+            "ntp_news_srouce_pref",
+            "content_service_category",
+            "weather_widget_toggle_category"
+    );
+
+    private static final Set<String> PASSWORD_HIDDEN_PREFERENCES = unmodifiableSet(
+            "passwords",
+            "password_leak_detection",
+            "autofill_and_passwords_gpm",
+            "password_manager_link_out",
+            "save_passwords",
+            "password_saving",
+            "password_import",
+            "import_passwords",
+            "password_generation",
+            "password_manager",
+            "address_and_more",
+            "autofill_and_passwords",
+            "autofill_and_passwords_addresses",
+            "autofill_and_passwords_identity_docs",
+            "autofill_and_passwords_travel",
+            "autofill_and_passwords_personal_context",
+            "autofill_and_passwords_settings",
+            "autofill_and_passwords_signin_promo",
+            "autofill_service_provider_category",
+            "autofill_third_party_filling",
+            "autofill_ai_category",
+            "autofill_ai_switch",
+            "autofill_ai_authentication_switch",
+            "autofill_personal_context_switch",
+            "autofill_personal_context_manage_connected_apps",
+            "personal_context_notice_preference",
+            "password_sso_switch",
+            "password_sso_switch_managed",
+            "password_sso_switch_text",
+            "leaked_passwords",
+            "reused_passwords",
+            "passwords_account",
+            "passwords_local",
+            "passwords_unified",
+            "sync_autofills",
+            "sync_passwords",
+            "sms_autofill",
+            "sms_autofill_divider",
+            "account_section_passwords_toggle",
+            "account_section_addresses_toggle",
+            "saved_info",
+            "clear_passwords_checkbox",
+            "clear_form_data_checkbox"
+    );
+
+    private static final Set<String> COPILOT_HIDDEN_PREFERENCES = unmodifiableSet(
+            "ai_innovations",
+            "copilot_mode",
+            "copilot_settings",
+            "copilot_switch_divider",
+            "copilot_in_edge_section",
+            "edge_sydchat_copilot_mode_switch",
+            "edge_copilot_page_context_switch",
+            "edge_copilot_video_summary_switch",
+            "edge_copilot_voice_search_switch",
+            "unified_composer",
+            "unified_composer_chat_routing",
+            "contextual_upsell",
+            "cep_section",
+            "cep_toggle",
+            "commercial_copilot",
+            "commercial_copilot_mode",
+            "commercial_copilot.page_context",
+            "commercial_copilot.video_transcript",
+            "commercial_copilot.nudge_switch",
+            "edge_commercial_copilot_mode_switch",
+            "edge_commercial_copilot_ntp_card_switch",
+            "edge_copilot_journeys_switch",
+            "edge_copilot_journeys_footer",
+            "edge_copilot_mode_switch",
+            "new_bing_discover",
+            "new_bing_discover_divider",
+            "search_ai_mode_connected_apps"
+    );
+
+    private static final Set<String> WALLET_HIDDEN_PREFERENCES = unmodifiableSet(
+            "payment_info",
+            "price_tracking_annotations",
+            "price_notifications_section",
+            "price_notifications_description",
+            "autofill_and_passwords_payments",
+            "autofill_and_passwords_shopping",
+            "sync_payments",
+            "sync_wallet",
+            "can_make_payment",
+            "card_benefits",
+            "shopping",
+            "account_section_payments_toggle",
+            "saved_info",
+            "mobile_notifications_text",
+            "send_email_switch"
+    );
+
+    private static final Set<String> REWARDS_HIDDEN_PREFERENCES = unmodifiableSet(
+            "rewards",
+            "rewards_referral",
+            "rewards_settings",
+            "rewards_referral_kill_switch",
+            "microsoft_rewards"
+    );
+
+    private static final Set<String> SHARED_LINKS_HIDDEN_PREFERENCES = unmodifiableSet(
+            "shared_links",
+            "shared_links_overflow",
+            "read_aloud",
+            "read_aloud_settings",
+            "read_aloud_voice",
+            "read_aloud_language",
+            "read_aloud_switch",
+            "read_aloud_speed_setter",
+            "readaloud",
+            "sharedlink",
+            "language_selector",
+            "voice_selector",
+            "user_category_speed",
+            "user_category_choose_language",
+            "user_category_choose_voice",
+            "personality"
+    );
+
+    private static final Set<String> NTP_CARDS_DISABLED_PREFS = unmodifiableSet(
+            "ntp.show_cards",
+            "ntp_snippets.list_visible",
+            "ntp_snippets_by_dse.enable"
+    );
+
+    private static final Set<String> PASSWORD_DISABLED_PREFS = unmodifiableSet(
+            "credentials_enable_service",
+            "profile.password_manager_enabled",
+            "profile.password_manager_leak_detection"
+    );
+
+    private static final Set<String> COPILOT_DISABLED_PREFS = unmodifiableSet(
+            "edge_copilot_enabled",
+            "edge_copilot_new_tab_page_enabled_aad"
+    );
+
+    private static final Set<String> WALLET_DISABLED_PREFS = unmodifiableSet(
+            "facilitated_payments.ewallet",
+            "facilitated_payments.pix",
+            "payments.can_make_payment_enabled",
+            "autofill.credit_card_enabled",
+            "autofill.mspay_credit_card_enabled",
+            "autofill.payment_card_benefits",
+            "autofill.payment_cvc_storage",
+            "price_tracking.email_notifications_enabled",
+            "shopping_price_drop_alerts_default"
+    );
+
+    private static final Set<String> SHARED_LINKS_DISABLED_PREFS = unmodifiableSet(
+            "readaloud.listen_to_this_page_enabled"
+    );
+
+    private static final Set<String> SHARED_LINKS_FORCED_TRUE_PREFS = unmodifiableSet(
+            "Edge.ReadAloud.Disabled",
+            "Edge.ReadAloud.DisabledInSPM"
+    );
+
+    /** Hide Microsoft Rewards entries when the Rewards/news patch is selected. */
+    public static boolean hideRewardsPreference(String key) {
+        return inSet(REWARDS_HIDDEN_PREFERENCES, key);
+    }
+
+    /** Hide NTP weather/card/news entries when the NTP bloat patch is selected. */
+    public static boolean hideNtpCardsPreference(String key) {
+        return inSet(NTP_CARDS_HIDDEN_PREFERENCES, key);
+    }
+
+    /** Hide password-manager entries when the Password Manager patch is selected. */
+    public static boolean hidePasswordManagerPreference(String key) {
+        return inSet(PASSWORD_HIDDEN_PREFERENCES, key);
+    }
+
+    /** Hide Copilot/AI entries when the Copilot/AI patch is selected. */
+    public static boolean hideCopilotPreference(String key) {
+        return inSet(COPILOT_HIDDEN_PREFERENCES, key);
+    }
+
+    /** Hide wallet/shopping/campaign entries when the Wallet patch is selected. */
+    public static boolean hideWalletShoppingPreference(String key) {
+        return inSet(WALLET_HIDDEN_PREFERENCES, key);
+    }
+
+    /** Hide shared-links/read-aloud entries when that patch is selected. */
+    public static boolean hideSharedLinksPreference(String key) {
+        return inSet(SHARED_LINKS_HIDDEN_PREFERENCES, key);
+    }
+
+    public static int ntpBool(String key) {
+        return inSet(NTP_CARDS_DISABLED_PREFS, key) ? FORCE_FALSE : UNMANAGED;
+    }
+
+    public static boolean ntpWrite(String key, boolean value) {
+        return inSet(NTP_CARDS_DISABLED_PREFS, key) ? false : value;
+    }
+
+    public static int sharedLinksBool(String key) {
+        if (inSet(SHARED_LINKS_FORCED_TRUE_PREFS, key)) {
+            return FORCE_TRUE;
+        }
+        return inSet(SHARED_LINKS_DISABLED_PREFS, key) ? FORCE_FALSE : UNMANAGED;
+    }
+
+    public static boolean sharedLinksWrite(String key, boolean value) {
+        if (inSet(SHARED_LINKS_FORCED_TRUE_PREFS, key)) {
+            return true;
+        }
+        if (inSet(SHARED_LINKS_DISABLED_PREFS, key)) {
+            return false;
+        }
+        return value;
+    }
+
+    public static int passwordBool(String key) {
+        return inSet(PASSWORD_DISABLED_PREFS, key) ? FORCE_FALSE : UNMANAGED;
+    }
+
+    public static boolean passwordWrite(String key, boolean value) {
+        return inSet(PASSWORD_DISABLED_PREFS, key) ? false : value;
+    }
+
+    public static int copilotBool(String key) {
+        return inSet(COPILOT_DISABLED_PREFS, key) ? FORCE_FALSE : UNMANAGED;
+    }
+
+    public static boolean copilotWrite(String key, boolean value) {
+        return inSet(COPILOT_DISABLED_PREFS, key) ? false : value;
+    }
+
+    public static int walletBool(String key) {
+        return inSet(WALLET_DISABLED_PREFS, key) ? FORCE_FALSE : UNMANAGED;
+    }
+
+    public static boolean walletWrite(String key, boolean value) {
+        return inSet(WALLET_DISABLED_PREFS, key) ? false : value;
     }
 }

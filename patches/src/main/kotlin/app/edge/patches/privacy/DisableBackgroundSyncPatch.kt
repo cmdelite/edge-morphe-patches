@@ -28,7 +28,7 @@ val disableBackgroundSyncPatch = bytecodePatch(
         "stops working.",
     default = true,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         val scheduler = mutableClassDefByOrNull(SCHEDULER_CLASS)

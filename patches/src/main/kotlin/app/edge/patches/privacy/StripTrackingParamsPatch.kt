@@ -150,7 +150,7 @@ val stripTrackingParamsPatch = bytecodePatch(
         "those media hosts. Other URLs and clipboard contents are left unchanged.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
     extendWith(Constants.EXTENSION_BUNDLE)
 
     execute {

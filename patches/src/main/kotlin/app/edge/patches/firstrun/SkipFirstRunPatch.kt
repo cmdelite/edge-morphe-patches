@@ -36,7 +36,7 @@ val skipFirstRunPatch = bytecodePatch(
         "first-run completion.",
     default = true,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         val classes = allClassDefs()

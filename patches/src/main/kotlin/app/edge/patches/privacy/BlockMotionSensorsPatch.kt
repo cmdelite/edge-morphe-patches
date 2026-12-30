@@ -28,7 +28,7 @@ val blockMotionSensorsPatch = bytecodePatch(
         "on motion controls or 360-degree video rotation will not work.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         val provider = mutableClassDefByOrNull(SENSOR_PROVIDER_CLASS)

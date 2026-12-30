@@ -40,7 +40,6 @@ https://github.com/cmdelite/edge-morphe-patches
 | App | Package | Supported version | Status |
 | :--- | :--- | :--- | :--- |
 | Microsoft Edge (Stable) | `com.microsoft.emmx` | `159.0.4402.85` (versionCode `440208505`, arm64-v8a) | Verified by building the bundle and applying all patches to the stock APK with Morphe Desktop CLI 2.9.0. |
-| Microsoft Edge Canary | `com.microsoft.emmx.canary` | `159.0.4399.0` | Experimental compatibility declaration; not verified against a Canary APK. |
 
 The verified Stable APK has SHA-256
 `03E8CF84CB02914C0EECAD1830729671F807F025A1E4E9971F8157A3FCE1BF9C`.
@@ -56,18 +55,25 @@ require fingerprint updates.
   analytics endpoints embedded in dex strings and native libraries (`libchrome.so`,
   `libmip_core_gn.so`, `liboneds.so`) to non-resolvable `.invalid` placeholders, disables
   Adjust initialisation/tracking entry points, and short-circuits the UMA recorder.
-- **AI and promotions** - disables Copilot/AI surfaces, Rewards/Wallet flags, news-feed
-  and sign-in trigger flags through a curated feature-flag policy; hides sign-in promos,
-  blocks Rewards referrals and stops the MSN news-feed WebView.
+- **AI, Rewards and promotions** - disables Copilot/AI surfaces, Rewards/Wallet flags,
+  news-feed and sign-in trigger flags through a curated feature-flag policy; hides
+  Microsoft Rewards settings rows, hides sign-in promos, blocks Rewards referrals and stops
+  the MSN news-feed WebView.
+- **Aggressive bloat removal (opt-in)** - five optional patches remove Copilot/AI
+  surfaces, New Tab Page weather/news/cards, Password Manager and autofill, Wallet,
+  shopping and price-tracking campaigns, and shared links/Read Aloud. Each hides the
+  related settings rows and orphans, locks the matching preferences through `PrefService`,
+  and disables associated manifest components or hooks the relevant UI/bytecode.
 - **Notifications and clutter** - stops Bing news/weather notifications, news/top-sites
-  widgets and Edge Wallet notification updates; skips the first-run wizard.
+  widgets and Edge Wallet notification updates; skips the first-run wizard; stops
+  background-sync wakeups.
 - **Privacy defaults** - forces Do Not Track, Global Privacy Control, strict tracking
   prevention and SmartScreen; disables acceptable ads and personalisation consent; resists
   preference overwrites through Edge's `PrefService`.
-- **Hardening (opt-in)** - removes legacy external-storage opt-in, disables cleartext
-  traffic and user-CA trust, drops `QUERY_ALL_PACKAGES`, blocks motion sensors, stops
-  background-sync wakeups, allows Incognito screenshots, and strips tracking parameters
-  from copied/shared URLs.
+- **Hardening** - removes legacy external-storage opt-in, disables cleartext traffic and
+  user-CA trust, drops `QUERY_ALL_PACKAGES`, blocks motion sensors, allows Incognito
+  screenshots, and strips tracking parameters from copied/shared URLs (several of these are
+  opt-in; see the patch list).
 - **Package cloning (opt-in)** - installs a side-by-side copy under a custom package name
   and app label, and optionally pins the version code so the Play Store stops offering
   updates.
@@ -75,22 +81,23 @@ require fingerprint updates.
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v1.0.1](https://github.com/cmdelite/edge-morphe-patches/releases/tag/v1.0.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**32 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.1](https://github.com/cmdelite/edge-morphe-patches/releases/tag/v1.0.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**21 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Microsoft Edge**](PATCHES.md#microsoft-edge-commicrosoftemmx) | 16 | `159.0.4402.85` | [`com.microsoft.emmx`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/) |
-| 2 | [**Microsoft Edge Canary**](PATCHES.md#microsoft-edge-canary-commicrosoftemmxcanary) | 16 | `experimental 159.0.4399.0` | [`com.microsoft.emmx.canary`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge-canary/) |
+| 1 | [**Microsoft Edge**](PATCHES.md#microsoft-edge-commicrosoftemmx) | 21 | `159.0.4402.85` | [`com.microsoft.emmx`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/) |
 <!-- PATCHES_END -->
 
 - [PATCHES.md](PATCHES.md) contains the generated full list with descriptions and options.
 - **Default-enabled (8):** Telemetry elimination, Edge feature flag policy, Privacy defaults,
   Skip first-run experience, Disable sign-in promos, Disable news notifications and widgets,
   Disable Rewards and MSN news feed, Disable background sync wakeups.
-- **Opt-in (8):** Strip telemetry endpoints from native libraries (dependency of Telemetry
-  elimination), Harden manifest network and storage settings, Remove QUERY_ALL_PACKAGES
-  permission, Change package name, Allow screenshots in Incognito, Block motion sensors,
-  Strip tracking parameters, Disable Play Store updates.
+- **Opt-in (13):** Strip telemetry endpoints from native libraries and assets (dependency
+  of Telemetry elimination), Harden manifest network and storage settings, Remove
+  QUERY_ALL_PACKAGES permission, Change package name, Allow screenshots in Incognito,
+  Block motion sensors, Strip tracking parameters, Disable Play Store updates, Disable
+  Copilot and AI features, Disable NTP weather and cards, Disable Password Manager,
+  Disable shared links and Read Aloud, Disable Wallet, shopping and campaigns.
 - **`Change package name` options:** `packageName` (default `<original>.morphe`) and
   `appLabel` (optional display name).
 

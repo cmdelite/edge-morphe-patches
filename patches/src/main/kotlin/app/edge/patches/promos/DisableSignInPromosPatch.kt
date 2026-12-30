@@ -1,7 +1,7 @@
 package app.edge.patches.promos
 
 import app.edge.patches.shared.Constants
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.returnEarly
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
@@ -26,12 +26,11 @@ private fun MutableClass.hideOnFinishInflate(): Boolean {
         it.name == "onFinishInflate" && it.returnType == "V" && it.implementation != null
     } ?: return false
 
-    val instructions = method.implementation!!.instructions
-    val insertIndex = instructions.count() - 1
-    if (insertIndex < 0) return false
-
-    method.addInstructionsWithLabels(
-        insertIndex,
+    // Hide at entry while p0 is still the root promo view. Chrome reuses p0 as a
+    // scratch register later in onFinishInflate (for example to hold a child button),
+    // so hiding at the tail would target the wrong object.
+    method.addInstructions(
+        0,
         """
             const/16 t0, 8
             invoke-virtual {p0, t0}, Landroid/view/View;->setVisibility(I)V
@@ -50,7 +49,7 @@ val disableSignInPromosPatch = bytecodePatch(
         "Settings and the profile menu is left intact.",
     default = true,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         var patchedViews = 0

@@ -55,7 +55,7 @@ val telemetryEliminationPatch = bytecodePatch(
         "PDF WebAssembly module) and raw dex string pools.",
     default = true,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
     dependsOn(nativeTelemetryEndpointsPatch)
 
     execute {

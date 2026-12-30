@@ -86,7 +86,7 @@ val edgeFlagPolicyPatch = bytecodePatch(
         "handled correctly. Performance and functional flags are left untouched.",
     default = true,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
     extendWith(Constants.EXTENSION_BUNDLE)
 
     execute {

@@ -7,7 +7,6 @@ import app.morphe.patcher.patch.SupportedAbi
 
 object Constants {
     const val EDGE_PACKAGE = "com.microsoft.emmx"
-    const val EDGE_CANARY_PACKAGE = "com.microsoft.emmx.canary"
 
     const val EXTENSION_BUNDLE = "extensions/extension.mpe"
     const val EDGE_POLICY_CLASS = "Lapp/edge/extension/EdgePolicy;"
@@ -28,25 +27,6 @@ object Constants {
                 versionCodes = mapOf(
                     SupportedAbi.ARM64_V8A to 440208505,
                 ),
-            ),
-        ),
-    )
-
-    /**
-     * Microsoft Edge Canary 159. Canary ships more frequently and re-obfuscates classes
-     * between builds, so the patches use structural fingerprints wherever possible and
-     * treat missing optional components as non-fatal. Marked experimental until verified
-     * against a Canary APK in CI.
-     */
-    val EDGE_CANARY_COMPATIBILITY = Compatibility(
-        name = "Microsoft Edge Canary",
-        packageName = EDGE_CANARY_PACKAGE,
-        apkFileType = ApkFileType.APK,
-        appIconColor = 0x0F6CBD,
-        targets = listOf(
-            AppTarget(
-                version = "159.0.4399.0",
-                isExperimental = true,
             ),
         ),
     )

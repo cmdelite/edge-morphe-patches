@@ -54,7 +54,7 @@ val allowIncognitoScreenshotsPatch = bytecodePatch(
         "Incognito tabs. This weakens Incognito's screenshot protection - opt-in only.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     execute {
         // First pass: find every method that calls Activity.setRecentsScreenshotEnabled.

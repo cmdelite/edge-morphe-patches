@@ -53,7 +53,7 @@ val disablePlayStoreUpdatesPatch = resourcePatch(
         "This does not work reliably when the app is installed by mounting.",
     default = false,
 ) {
-    compatibleWith(Constants.EDGE_COMPATIBILITY, Constants.EDGE_CANARY_COMPATIBILITY)
+    compatibleWith(Constants.EDGE_COMPATIBILITY)
 
     finalize {
         document("AndroidManifest.xml").use { document ->
