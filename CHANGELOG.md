@@ -1,3 +1,13 @@
+## [1.1.0](https://github.com/cmdelite/edge-morphe-patches/compare/v1.0.1...v1.1.0) (2026-12-30)
+
+### ✨ New Features
+
+* **patches:** add opt-in bloat-removal patches and drop Canary targets ([12a7c17](https://github.com/cmdelite/edge-morphe-patches/commit/12a7c1761a4773b3d4a379f700670050d3cb62c7))
+
+### 🐛 Bug Fixes
+
+* **telemetry:** neutralize residual dex-pool hosts with sorted-safe rewrites ([a0f2fe8](https://github.com/cmdelite/edge-morphe-patches/commit/a0f2fe8aa2491206eb94de67a2af95fe3363ed38))
+
 ## [1.0.1](https://github.com/cmdelite/edge-morphe-patches/compare/v1.0.0...v1.0.1) (2026-12-29)
 
 ### 🐛 Bug Fixes
