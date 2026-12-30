@@ -112,6 +112,10 @@ helped shape the patch selection and priorities:
   patch organization and browser debloat ideas.
 - [RainbowGravity/firefox-accent-patches](https://github.com/RainbowGravity/firefox-accent-patches) -
   GPL-3.0 patch-structure and documentation reference.
+- [vortexnode/SBrowserX](https://github.com/vortexnode/SBrowserX) - GPL-3.0 reference for
+  local WebAPK architecture reviewed during the WebAPK investigation (local APK signing,
+  PackageInstaller flow, validator hooks). No code has been ported into this repository;
+  see `docs/webapk-findings.md` and `PLAN.md` for the planned Edge-specific adaptation.
 
 ## Filterlist sources
 

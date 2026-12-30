@@ -142,6 +142,11 @@ class roles, telemetry hosts, native libraries, preferences, flags and manifest 
 opportunities. Static analysis only - no live accounts, TLS interception or device
 execution were used for the report.
 
+WebAPK/TWA findings for Edge 159 (including why true WebAPK installation on Android 16 is
+not implemented in v1.1.0) are recorded in
+[docs/webapk-findings.md](docs/webapk-findings.md), with the implementation plan in
+[PLAN.md](PLAN.md) and agent operating notes in [AGENTS.md](AGENTS.md).
+
 ## Repository layout
 
 | Path | Purpose |
@@ -149,7 +154,8 @@ execution were used for the report.
 | `patches/` | Kotlin patch implementations, shared helpers and patch-list generator |
 | `extensions/` | Java extension classes injected by patches (`EdgePolicy`, `UrlStripper`) |
 | `filterlist/` | Master filterlist, builder, raw source snapshots and generated outputs |
-| `docs/` | Static reverse-engineering report |
+| `docs/` | Static reverse-engineering report and WebAPK/TWA findings |
+| `AGENTS.md`, `PLAN.md` | Agent operating guide and planned WebAPK implementation plan |
 | `.github/` | Release and issue workflows, issue templates, README generator |
 | `CREDITS.md` | Upstream projects, licenses and what was ported or referenced |
 | `NOTICE` | Morphe project naming and attribution notice |
@@ -190,6 +196,7 @@ filterlists under free or open terms.
 - [matthewclso/chrome-morphe](https://github.com/matthewclso/chrome-morphe) — Chromium patch design and behavior-contract approach.
 - [Eziscar/Firefox-Enhanced](https://github.com/Eziscar/Firefox-Enhanced) — browser patch organization and debloat ideas.
 - [RainbowGravity/firefox-accent-patches](https://github.com/RainbowGravity/firefox-accent-patches) — patch-structure and documentation reference.
+- [vortexnode/SBrowserX](https://github.com/vortexnode/SBrowserX) — GPL-3.0 reference for local WebAPK architecture (signing, PackageInstaller flow, validator hooks); reviewed but not ported.
 
 ### Verification tools
 
