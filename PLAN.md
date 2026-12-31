@@ -275,9 +275,16 @@ Use this prompt to start the new session:
     `WebApkHook.validateLocalPackage(...)`: valid locally minted packages return `3` (accepted,
     skips the shell-version deprecation branch), invalid packages under the local prefix
     return `0`, and non-local packages return `-1` so Edge's original validator handles them;
-  - hooks the add-to-homescreen dispatcher (`su0.a`) and `AddToHomescreenCoordinator.a`
-    through `WebApkUiHook` for install flow type `2` only; shortcut flow type `1` falls through
-    to Edge;
+  - hooks the add-to-homescreen dispatcher (`su0.a`), `AddToHomescreenCoordinator.a` and the
+    coordinator's app-banner entry (`initMvcAndReturnMediator(WebContents)`) through
+    `WebApkUiHook` for install flow type `2` only; shortcut flow type `1` falls through to Edge;
+  - intercepts site-triggered PWA installs: the PWA bottom-sheet install button
+    (`PwaBottomSheetController.onClick`'s `J.N.VJO(0x11f, ...)` call) and the app-banner
+    add-to-homescreen dialog action (`qt.m(PropertyModel, int)`'s `J.N.VJO(0x11e, ...)` call).
+    The dialog hook reads the WebAPK app type from the `PropertyModel` and only takes over
+    WebAPK (`1`) and WebAPK_DIY (`3`); other types, unsafe URLs or unresolved contexts fall
+    back to the stock native call via reflection. The bottom-sheet hook takes over safe http(s)
+    pages (Chromium only shows that sheet for installable PWAs) and falls back the same way;
   - hooks `WebappRegistry.g(String)` through `WebApkRegistry.syncAfterRegistryUpdate(...)` to
     write `webapp_registry`/`webapp_set` and per-ID `webapp_<id>` metadata for locally minted
     packages;
@@ -344,5 +351,11 @@ Use this prompt to start the new session:
 - Direct runtime launch of `EdgeSignInActivity`/`EdgeSignInFlowActivity` (accounts patch) is
   not possible from `adb shell` because both are `exported="false"`; the inserted safe
   `finish()` hook was verified with `dexdump` in both activities.
-- No physical-device testing; verification is emulator-only. Changes were committed locally
-  only; nothing was pushed to GitHub.
+- Site-triggered PWA install hooks (`PwaBottomSheetController.onClick`, app-banner
+  `initMvcAndReturnMediator` + `qt.m`) were added after v1.2.0: the patch bundle compiles, a
+  patched stock APK builds, and `dexdump` confirms the three hook calls in the patched stock
+  DEX and the helper methods in the extension DEX. On-device hook tests and composer/unknown-
+  source retesting were not completed before this checkpoint. The page's `prompt()` promise /
+  `appinstalled` event are not resolved by the local hook, and the stock Play Store minting
+  source is still unconfirmed.
+- No physical-device testing; verification is emulator-only.

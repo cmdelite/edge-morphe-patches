@@ -347,8 +347,13 @@ implement the local WebAPK flow described above. Answers to the original open qu
    the unknown-apps appop was granted (`appops set com.microsoft.emmx
    REQUEST_INSTALL_PACKAGES allow`) and the system PackageInstaller confirmation completed.
 6. UI interception targets the add-to-homescreen install flow (type `2`) at `su0.a(...)Z` and
-   `AddToHomescreenCoordinator.a(I)V`; shortcut flow type `1` falls through to stock Edge.
-   Native `PwaBottomSheetController`/app-banner flows are not intercepted.
+   `AddToHomescreenCoordinator.a(I)V`, plus the site-triggered PWA flows: the bottom-sheet
+   install button (`PwaBottomSheetController.onClick`, stock `J.N.VJO(0x11f, ...)`) and the
+   app-banner dialog action (`qt.m`, stock `J.N.VJO(0x11e, ...)`, gated to WebAPK app types
+   `1`/`3`). Shortcut flow type `1`, other app types, unsafe URLs or unresolved contexts call
+   the stock native entry through reflection. These site-triggered hooks compile, patch a
+   stock APK, and were confirmed in the patched DEX (`dexdump`); on-device hook testing was
+   not completed at this checkpoint.
 7. The embedded RSA-2048 local keypair is documented and explicitly non-secret; its
    certificate SHA-256 is
    `5a28f966423e53f8240bcbc38de87f4de2a81493f135b48cdddb4058c5cac573`. The local
