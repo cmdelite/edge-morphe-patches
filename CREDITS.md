@@ -81,6 +81,32 @@ upstream license terms, which are GPL-3.0-compatible.
     `extensions/brave/.../privacy/UrlStripper.java`; package renamed and extended with
     `sanitizeClip(ClipData)` for the clipboard hook.
 
+### vortexnode/SBrowserX
+
+- Repository: <https://github.com/vortexnode/SBrowserX>
+- License: GNU General Public License v3.0
+- Used for: the local WebAPK architecture (build and sign locally, install through
+  `PackageInstaller`, teach the browser validator to accept the local package) and the APK v2
+  signer, binary AXML manifest writer and shell template layout adapted below. SBrowserX's
+  Samsung-specific shell DEX, metadata keys, launcher actions and class names were not carried
+  over.
+- Ported or adapted files:
+  - `extensions/extension/src/main/java/app/edge/extension/webapk/WebApkSigner.java` - adapted
+    from `SBrowserXWebApkSigner.java`; uses the Edge local WebAPK signing identity and
+    ZIP-aligns stored entries.
+  - `extensions/extension/src/main/java/app/edge/extension/webapk/WebApkManifestWriter.java` -
+    adapted from `SBrowserXWebApkManifestWriter.java`; emits Chromium/Edge WebAPK shell
+    metadata, scope attributes, URL scope matching and local manifest fields.
+  - `extensions/extension/src/main/java/app/edge/extension/webapk/WebApkTemplate.java` - layout
+    adapted from `SBrowserXWebApkTemplate.java`; embeds a purpose-built minimal
+    `app.edge.webapk.shell` DEX, an Edge resource table and a documented non-secret local
+    keypair.
+  - `patches/src/main/kotlin/app/edge/patches/misc/EnableLocalWebApkPatch.kt` and the remaining
+    `app/edge/extension/webapk/` classes (`WebApkFetcher`, `WebApkBuilder`, `WebApkInstaller`,
+    `WebApkPackageValidator`, `WebApkRegistry`, `WebApkUiHook`, `WebApkHook`,
+    `WebApkSiteInfo`) are Edge-specific additions; their PackageInstaller install flow follows
+    the approach demonstrated by SBrowserX.
+
 ### MorpheApp/morphe-patches and MorpheApp/morphe-patches-template
 
 - Repositories: <https://github.com/MorpheApp/morphe-patches> and
@@ -112,10 +138,10 @@ helped shape the patch selection and priorities:
   patch organization and browser debloat ideas.
 - [RainbowGravity/firefox-accent-patches](https://github.com/RainbowGravity/firefox-accent-patches) -
   GPL-3.0 patch-structure and documentation reference.
-- [vortexnode/SBrowserX](https://github.com/vortexnode/SBrowserX) - GPL-3.0 reference for
-  local WebAPK architecture reviewed during the WebAPK investigation (local APK signing,
-  PackageInstaller flow, validator hooks). No code has been ported into this repository;
-  see `docs/webapk-findings.md` and `PLAN.md` for the planned Edge-specific adaptation.
+- [Chromium WebAPK shell metadata contract](https://source.chromium.org/chromium/chromium/src/+/main:chrome/android/webapk/)
+  - BSD-3-Clause; referenced for the `org.chromium.webapk.shell_apk.*` metadata keys, scope
+  metadata and host-launcher contract used by Edge 159. No Chromium source code was copied;
+  the minimal `app.edge.webapk.shell` DEX was written specifically for this project.
 
 ## Filterlist sources
 

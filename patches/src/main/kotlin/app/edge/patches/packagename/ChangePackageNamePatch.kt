@@ -90,12 +90,11 @@ private fun Element.qualifyComponentName(attribute: String, oldPackage: String) 
 
 @Suppress("unused")
 val changePackageNamePatch = resourcePatch(
-    name = "Change package name",
-    description = "Clones Microsoft Edge under a new package name so it can be installed " +
-        "side by side with stock Edge. Rewrites the manifest package, provider " +
-        "authorities, custom permissions, task affinities, process names and " +
-        "instrumentation targets while keeping component class names in the original " +
-        "package. Defaults to <original package>.morphe when no package name is supplied.",
+    name = "Install a Second Copy of Edge",
+    description = "Installs this patched Edge as a separate app so it can sit side by side " +
+        "with regular Edge. You can choose the app's internal package name and the name " +
+        "shown in your app list; by default the package name is the normal Edge one with " +
+        ".morphe added.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

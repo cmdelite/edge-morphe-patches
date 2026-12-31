@@ -22,11 +22,10 @@ private val logger = Logger.getLogger("DisableNtpWeatherAndCardsPatch")
 
 @Suppress("unused")
 val disableNtpWeatherAndCardsPatch = bytecodePatch(
-    name = "Disable NTP weather and cards",
-    description = "Aggressively removes New Tab Page widgets: forces the Edge weather widget " +
-        "GONE on every visibility update, forces NtpCardView and NtpCardCarouselView hidden, " +
-        "hides related settings entries, and locks ntp.show_cards / NTP snippet preferences " +
-        "off through PrefService.",
+    name = "Hide New Tab Weather and Cards",
+    description = "Hides the weather widget, card strip and snippets on Edge's New Tab page, " +
+        "along with their related settings. Other parts of the New Tab page stay available " +
+        "unless you also turn them off with another patch.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

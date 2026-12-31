@@ -35,12 +35,10 @@ private val sharedLinksComponents = resourcePatch {
 
 @Suppress("unused")
 val disableSharedLinksAndReadAloudPatch = bytecodePatch(
-    name = "Disable shared links and Read Aloud",
-    description = "Aggressively removes Edge shared links and Read Aloud: disables shared-link " +
-        "feature detection and preloads, stubs the Read Aloud bridge and service start, " +
-        "hides related settings entries, locks Read Aloud preferences off through " +
-        "PrefService, and disables the shared-links activity and Read Aloud service in " +
-        "the manifest.",
+    name = "Hide Shared Links and Read Aloud",
+    description = "Turns off Edge's shared links feature and the Read Aloud voice reader, " +
+        "and hides their settings entries. Shared links and text-to-speech reading inside " +
+        "Edge will not work.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

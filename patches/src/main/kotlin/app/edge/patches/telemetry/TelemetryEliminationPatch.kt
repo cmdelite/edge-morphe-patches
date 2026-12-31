@@ -46,13 +46,11 @@ private val ADJUST_BLOCKED_PREFIXES = listOf(
 
 @Suppress("unused")
 val telemetryEliminationPatch = bytecodePatch(
-    name = "Telemetry elimination",
-    description = "Neutralises Edge telemetry and attribution: rewrites every dex string " +
-        "containing Adjust, OneCollector, Vortex, AppCenter and MSN telemetry hosts to " +
-        "non-resolvable '.invalid' placeholders (including full URL literals), disables " +
-        "Adjust initialisation and tracking entry points, short-circuits the UMA recorder, " +
-        "and strips the matching endpoints from native lib*.so files, assets (including the " +
-        "PDF WebAssembly module) and raw dex string pools.",
+    name = "Stop Edge from Sending Usage Data",
+    description = "Stops Edge from sending usage, diagnostic and advertising data by " +
+        "turning off the related tracking code and replacing its data-collection addresses " +
+        "with unreachable ones. It also cleans matching addresses out of the browser's " +
+        "built-in files.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

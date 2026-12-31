@@ -22,10 +22,10 @@ private val logger = Logger.getLogger("BlockMotionSensorsPatch")
 
 @Suppress("unused")
 val blockMotionSensorsPatch = bytecodePatch(
-    name = "Block motion sensors",
-    description = "Disables Chromium's PlatformSensorProvider so web pages cannot read " +
-        "accelerometer, gyroscope, magnetometer or orientation sensors. Sites that rely " +
-        "on motion controls or 360-degree video rotation will not work.",
+    name = "Block Motion Sensors for Websites",
+    description = "Stops websites from reading your device's motion and orientation " +
+        "sensors, including the accelerometer, gyroscope and compass. Sites that rely on " +
+        "tilt controls, motion gestures or 360-degree video rotation will not work properly.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

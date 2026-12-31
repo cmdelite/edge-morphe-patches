@@ -463,6 +463,63 @@ public final class EdgePolicy {
             "Edge.ReadAloud.DisabledInSPM"
     );
 
+    private static final Set<String> ACCOUNT_HIDDEN_PREFERENCES = unmodifiableSet(
+            "sign_in",
+            "account_switcher",
+            "account_adder",
+            "account_adder_blue",
+            "manage_account",
+            "sign_out_and_turn_off_sync",
+            "delete_account",
+            "verify_account",
+            "user_category",
+            "account_settings_category",
+            "profile_switch",
+            "notify_child_under_protect_msa",
+            "sync_settings",
+            "sync_switch"
+    );
+
+    private static final Set<String> BLOCKED_PROMO_POPUP_CLASSES = unmodifiableSet(
+            // Obfuscated classes live in the root package, so Class.getName() has no prefix.
+            // Edge rewards/widget campaign bottom sheets (DeweyBottomSheet subclasses).
+            "nqa",
+            "iu6",
+            "y9s",
+            // Personalization data-consent upsell dialog.
+            "glb",
+            // Cross-app upsell modal dialog.
+            "i38",
+            // Forced sign-in / out-of-box sign-in sheet.
+            "kfb",
+            // Commercial Copilot consent sheets and Copilot opt-in/tips sheets.
+            "aa6",
+            "la6",
+            "ro7",
+            "hr7",
+            // Bottom omnibox opt-in upsell.
+            "vpa",
+            // Sync resync/reset prompts and feedback prompt.
+            "qmb",
+            "wwb",
+            "jlq",
+            // First-run card roaming upsell.
+            "p4x",
+            // Microsoft Autofill upsell popup and landing bottom sheet.
+            "org.chromium.chrome.browser.edge_passwords.autofill_provider.ui.EdgeAutofillUpsellPopUp",
+            "org.chromium.chrome.browser.edge_passwords.autofill_provider.ui.AutofillLandingPageBottomSheet"
+    );
+
+    /** Hide Microsoft account/sign-in entries when the accounts patch is selected. */
+    public static boolean hideAccountPreference(String key) {
+        return inSet(ACCOUNT_HIDDEN_PREFERENCES, key);
+    }
+
+    /** Identifies Edge promotional bottom sheets blocked by the popups patch. */
+    public static boolean isBlockedPromoPopup(String className) {
+        return inSet(BLOCKED_PROMO_POPUP_CLASSES, className);
+    }
+
     /** Hide Microsoft Rewards entries when the Rewards/news patch is selected. */
     public static boolean hideRewardsPreference(String key) {
         return inSet(REWARDS_HIDDEN_PREFERENCES, key);

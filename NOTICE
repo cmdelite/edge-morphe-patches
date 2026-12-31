@@ -22,6 +22,16 @@ provided that such references:
 
 ------------------------------------------------------------------------
 
+Notice retained from code adapted from vortexnode/SBrowserX (GPL-3.0):
+https://github.com/vortexnode/SBrowserX
+
+The WebAPK APK signer, binary manifest writer and shell template layout under
+extensions/extension/src/main/java/app/edge/extension/webapk/ are adapted from
+vortexnode/SBrowserX under the GNU General Public License v3.0. See CREDITS.md for the
+file-level mapping.
+
+------------------------------------------------------------------------
+
 Notice retained from code adapted from Morphe patches
 (patches/src/main/kotlin/app/edge/patches/updates/DisablePlayStoreUpdatesPatch.kt):
 

@@ -47,10 +47,10 @@ import org.w3c.dom.Element
  */
 @Suppress("unused")
 val disablePlayStoreUpdatesPatch = resourcePatch(
-    name = "Disable Play Store updates",
-    description = "Disables Play Store updates by setting the manifest version code to the " +
-        "maximum allowed integer. The Play Store will no longer offer to update the app. " +
-        "This does not work reliably when the app is installed by mounting.",
+    name = "Stop Play Store from Updating Edge",
+    description = "Stops the Play Store from offering or installing updates for Edge by " +
+        "making the app report the highest possible version number. This may not work if " +
+        "Edge was installed by mounting it into the system rather than as a normal app.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

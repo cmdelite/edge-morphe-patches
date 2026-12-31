@@ -21,10 +21,10 @@ private val logger = Logger.getLogger("RemoveQueryAllPackagesPatch")
  */
 @Suppress("unused")
 val removeQueryAllPackagesPatch = resourcePatch(
-    name = "Remove QUERY_ALL_PACKAGES permission",
-    description = "Drops android.permission.QUERY_ALL_PACKAGES from the manifest, reducing " +
-        "app visibility. May degrade installed-app detection, sharing targets or enterprise " +
-        "integration features.",
+    name = "Hide Installed Apps from Edge",
+    description = "Stops Edge from asking Android for permission to see every app installed " +
+        "on your device, which improves privacy. Installed-app detection, some sharing " +
+        "suggestions and some work or school features may stop working properly.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

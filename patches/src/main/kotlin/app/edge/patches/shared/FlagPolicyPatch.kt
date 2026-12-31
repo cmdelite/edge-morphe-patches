@@ -79,11 +79,10 @@ private data class PendingFlagEvaluator(
 
 @Suppress("unused")
 val edgeFlagPolicyPatch = bytecodePatch(
-    name = "Edge feature flag policy",
-    description = "Disables Copilot/AI surfaces, promotional nudge flags, Rewards/Wallet flags, " +
-        "news-feed flags and sign-in trigger flags using a curated policy instead of a " +
-        "blanket boolean override. Kill switches that disable a feature when true are " +
-        "handled correctly. Performance and functional flags are left untouched.",
+    name = "Turn Off Built-In Promotions and AI",
+    description = "Switches off a curated set of Edge features related to Copilot and AI, " +
+        "Rewards and Wallet, news feeds, sign-in nudges and promotional prompts. Normal " +
+        "browser features and settings that pages depend on are left alone.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

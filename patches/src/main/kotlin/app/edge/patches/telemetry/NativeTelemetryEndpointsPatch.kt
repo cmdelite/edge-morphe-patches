@@ -28,12 +28,11 @@ private fun countOccurrences(haystack: String, needle: String): Int {
 
 @Suppress("unused")
 val nativeTelemetryEndpointsPatch = rawResourcePatch(
-    name = "Strip telemetry endpoints from native libraries and assets",
-    description = "Rewrites telemetry, crash-reporting and attribution hostnames embedded in " +
-        "lib*.so files and assets (including the PDF bundle WebAssembly module) to " +
-        "equal-length non-resolvable '.invalid' placeholders. Used by Telemetry " +
-        "elimination, and safe to select on its own. Binary offsets and file sizes are " +
-        "preserved.",
+    name = "Clean Tracking Addresses from Built-In Files",
+    description = "Replaces usage-data, crash-reporting and advertising server addresses " +
+        "inside Edge's built-in libraries and bundled files with harmless unreachable " +
+        "addresses. It works together with Stop Edge from Sending Usage Data and can also " +
+        "be used on its own.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

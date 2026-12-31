@@ -88,11 +88,10 @@ private fun MutableClass.requirePrefMethod(
 
 @Suppress("unused")
 val privacyDefaultsPatch = bytecodePatch(
-    name = "Privacy defaults",
-    description = "Locks privacy-friendly preferences through Edge's PrefService: enables Do Not " +
-        "Track, Global Privacy Control / Universal Opt-Out, tracking prevention and SmartScreen; " +
-        "forces strict tracking prevention; disables acceptable ads and personalization " +
-        "data consent; and restores those values whenever the browser tries to overwrite them.",
+    name = "Protect Your Privacy by Default",
+    description = "Turns on Do Not Track, Global Privacy Control, strict tracking prevention " +
+        "and SmartScreen, and turns off acceptable ads and personalized data consent. " +
+        "Edge cannot switch these protections back off behind your back.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

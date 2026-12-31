@@ -48,10 +48,10 @@ private data class MethodKey(
 
 @Suppress("unused")
 val allowIncognitoScreenshotsPatch = bytecodePatch(
-    name = "Allow screenshots in Incognito",
-    description = "Prevents Edge from setting FLAG_SECURE in Incognito and from disabling " +
-        "recents thumbnails, so screenshots and the recents preview keep working in " +
-        "Incognito tabs. This weakens Incognito's screenshot protection - opt-in only.",
+    name = "Allow Incognito Screenshots",
+    description = "Lets you take screenshots in Incognito tabs and shows Incognito tabs in " +
+        "the recent-apps preview. This removes Edge's screenshot protection for Incognito, " +
+        "so the app switcher and other apps can capture those tabs too.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

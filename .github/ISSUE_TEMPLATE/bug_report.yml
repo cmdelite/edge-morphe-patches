@@ -25,7 +25,7 @@ body:
       description: List the patches you applied and any options (for example packageName or appLabel).
       placeholder: |
         Default patches only
-        - Change package name: packageName=com.microsoft.emmx.clone, appLabel=Edge Clone
+        - Install a Second Copy of Edge: packageName=com.microsoft.emmx.clone, appLabel=Edge Clone
     validations:
       required: true
   - type: textarea

@@ -33,11 +33,10 @@ private val passwordManagerComponents = resourcePatch {
 
 @Suppress("unused")
 val disablePasswordManagerPatch = bytecodePatch(
-    name = "Disable Password Manager",
-    description = "Aggressively removes Edge Password Manager and its autofill integration: " +
-        "stubs the password settings bridge, disables the autofill service and password " +
-        "activities in the manifest, hides password/autofill settings entries, and locks " +
-        "password-related preferences off through PrefService.",
+    name = "Turn Off Password Manager",
+    description = "Turns off Edge's built-in password manager and its autofill service, and " +
+        "hides the password and autofill settings. Passwords already saved on your device " +
+        "are not deleted.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

@@ -1,7 +1,11 @@
 # PLAN.md - True Local WebAPK Support for Edge on Android 16 and Older
 
-Status: **planned, not implemented**. v1.1.0 contains no WebAPK patch and makes no WebAPK
-support claim for Edge Stable `159.0.4402.85`. This plan is for the next session.
+Status: **implemented as an opt-in patch (unreleased working tree, 2026-12-31)**. The
+`Install Websites as Standalone Apps` patch (`EnableLocalWebApkPatch`, `default = false`) and
+the `app.edge.extension.webapk` extension implement local WebAPK minting, signing, install,
+registry sync and launch validation for Edge Stable `159.0.4402.85`. See section 8 for what
+was verified on the emulator and what remains blocked by the emulator renderer crash. The
+original plan below is retained as the design record.
 
 ## 1. Objective
 
@@ -217,7 +221,7 @@ replace Samsung-specific classes/metadata with Edge/Chromium contracts.
 | Force-stop Edge then launch WebAPK | Relaunches; task/standalone behavior sane |
 | Uninstall WebAPK | Removed cleanly; Edge registry no stale crash |
 | Background update path | No nightly "download failed" notification for local WebAPKs |
-| Existing 21 patches | Still build, apply, and pass prior bloat/NTP/settings checks |
+| Existing patches | Still build, apply, and pass prior bloat/NTP/settings checks (24 patches in the working tree, including accounts, popups and local WebAPK) |
 
 ## 6. Risks and open questions
 
@@ -243,11 +247,11 @@ replace Samsung-specific classes/metadata with Edge/Chromium contracts.
   manifest URLs, huge icons, intent redirection, and exported shell components.
 - **Do not touch `repos/**`:** SBrowserX remains read-only reference material.
 
-## 7. Next-session kickoff prompt
+## 7. Historical next-session kickoff prompt (completed; kept for reference)
 
 Use this prompt to start the new session:
 
-> Work in `C:\Users\LOQ15IAX9\Edge Morphe Patches\edge-morphe-patches`. Read `AGENTS.md`,
+> Work in the `edge-morphe-patches` repository root. Read `AGENTS.md`,
 > `PLAN.md` and `docs/webapk-findings.md` first. Implement true local WebAPK support for
 > Microsoft Edge Stable `159.0.4402.85` (`com.microsoft.emmx`, versionCode `440208505`) on
 > Android 16/API 36 and older, following the milestones in `PLAN.md`. Keep the feature
@@ -259,3 +263,86 @@ Use this prompt to start the new session:
 > before wiring the extension and UI. Report any blocker, especially the emulator Chromium
 > renderer crash, honestly. Commit and push the finished implementation and docs before
 > wrapping up.
+
+## 8. Implementation status (2026-12-31)
+
+### Delivered
+
+- Opt-in patch `Install Websites as Standalone Apps`
+  (`patches/src/main/kotlin/app/edge/patches/misc/EnableLocalWebApkPatch.kt`, `default = false`,
+  depends on the extension bundle):
+  - hooks Edge's WebAPK package validator (`j120.d(Context, String)`) through
+    `WebApkHook.validateLocalPackage(...)`: valid locally minted packages return `3` (accepted,
+    skips the shell-version deprecation branch), invalid packages under the local prefix
+    return `0`, and non-local packages return `-1` so Edge's original validator handles them;
+  - hooks the add-to-homescreen dispatcher (`su0.a`) and `AddToHomescreenCoordinator.a`
+    through `WebApkUiHook` for install flow type `2` only; shortcut flow type `1` falls through
+    to Edge;
+  - hooks `WebappRegistry.g(String)` through `WebApkRegistry.syncAfterRegistryUpdate(...)` to
+    write `webapp_registry`/`webapp_set` and per-ID `webapp_<id>` metadata for locally minted
+    packages;
+  - leaves WebAPK update/background paths on Edge's stock behaviour; local packages are not
+    registered with a remote WebAPK server.
+- Extension package `extensions/extension/src/main/java/app/edge/extension/webapk/`:
+  - `WebApkFetcher` / `WebApkSiteInfo` - page, manifest and icon fetching with sanitisation,
+    URL resolution, icon downscaling and fallback letter icon, CSS color parsing.
+  - `WebApkBuilder` / `WebApkManifestWriter` / `WebApkTemplate` - deterministic package name
+    (`com.microsoft.emmx.webapk.w<12 hex>`), binary AXML manifest with Chromium/Edge
+    `org.chromium.webapk.shell_apk.*` metadata and scope attributes, purpose-built minimal
+    `app.edge.webapk.shell` DEX, resource table and embedded local signing identity.
+  - `WebApkSigner` - APK Signature Scheme v2 signing with stored-entry ZIP alignment.
+  - `WebApkInstaller` - `PackageInstaller` session, per-install random callback action,
+    confirmation intent handling and registry update after success.
+  - `WebApkPackageValidator` - strict local validation: package prefix, single APK, local
+    signer certificate, non-empty valid http(s) `startUrl`, URL/scope resolution, metadata and
+    package-name hash consistency.
+  - `WebApkRegistry` / `WebApkUiHook` / `WebApkHook` - registry sync, UI-flow interception and
+    bytecode entry points.
+  - Local signing certificate SHA-256:
+    `5a28f966423e53f8240bcbc38de87f4de2a81493f135b48cdddb4058c5cac573`
+    (`CN=Edge Morphe Local WebAPK`, RSA-2048, 36500 days). The private key is embedded in
+    `WebApkTemplate.java` and is explicitly non-secret/documented; it only identifies packages
+    minted by this local extension.
+
+### Verified on emulator (`edge36`, Android 16 / API 36, `emulator-5554`, `-gpu host`)
+
+- Host unit checks (`PureTests`, `TestBuild`): URL/scope/package-name/CSS-color validation and
+  v2 APK build/sign round-trip pass; `zipalign -c` and `apksigner verify` pass; manifest
+  metadata and scope attributes confirmed with `aapt2 dump xmltree`.
+- M1 / manual shell proof: `com.microsoft.emmx.webapk.w9ba188e11868` accepted by patched Edge
+  (`validateLocalPackage(...) = 3`), and launching the shell intent opens Edge
+  `WebappLauncherActivity` -> `WebappActivity` in a standalone `webapp://` task.
+- PackageInstaller flow: a local WebAPK for `https://comix.li/install-pwa` was built and
+  installed end-to-end on the emulator through the test harness (system confirmation UI showed
+  the site name, package `com.microsoft.emmx.webapk.w9ba188e11868` installed); an
+  `https://atsu.moe/pwa` sample APK was also built successfully.
+- Registry sync: the `WebappRegistry.g(String)` hook wrote the expected
+  `webapp_registry`/`webapp_set` and `webapp_<id>` preferences for the installed local package.
+- Validator matrix on device (`app.edge.webapk.test` harness):
+  - valid local package `com.microsoft.emmx.webapk.w9ba188e11868` -> `3`;
+  - non-local package `app.edge.webapk.test` -> `-1` (falls back to stock validation);
+  - invalid `startUrl` (`http://127.0.0.1/` with non-matching scope) -> `0`;
+  - start URL outside scope -> `0`;
+  - package-name hash mismatch -> `0`;
+  - wrong signer -> `0`;
+  - split APK (`install-multiple` with `config.matrix`) -> `0` ("not a single APK");
+  - Edge's own launcher launched against the wrong-signer package logged
+    `Rejected local WebAPK: signer mismatch` and stayed in the browser.
+- Release R8 build: WebAPK, accounts and popup hooks survive minification and were verified in
+  the release extension classes (`dexdump`) and by installing/launching the R8-built patched
+  Edge (`edge-webapk-final.apk`).
+
+### Not verified / blocked
+
+- Live web-page rendering and visual verification of standalone WebAPK page content remain
+  blocked by the documented arm64-v8a Edge renderer crash on this x86_64 AVD
+  (`libndk_translation.so berberis_HandleNoExec`, `Renderer process crash detected (code -1)`).
+  Because a live page cannot render, the full Edge UI flow ("Add to Home screen" -> "Install")
+  could not be tapped through to completion on a rendered page; the UI-flow hooks were verified
+  statically and in built DEX, and the extension install path was verified through the test
+  harness.
+- Direct runtime launch of `EdgeSignInActivity`/`EdgeSignInFlowActivity` (accounts patch) is
+  not possible from `adb shell` because both are `exported="false"`; the inserted safe
+  `finish()` hook was verified with `dexdump` in both activities.
+- No physical-device testing; verification is emulator-only. Changes were committed locally
+  only; nothing was pushed to GitHub.

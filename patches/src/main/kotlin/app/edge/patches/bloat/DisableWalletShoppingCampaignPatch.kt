@@ -36,12 +36,10 @@ private val walletShoppingComponents = resourcePatch {
 
 @Suppress("unused")
 val disableWalletShoppingCampaignPatch = bytecodePatch(
-    name = "Disable Wallet, shopping and campaigns",
-    description = "Aggressively removes Edge Wallet, shopping price-tracking and campaign " +
-        "surfaces: stubs the widget-pin campaign receiver, wallet notification manager and " +
-        "price-drop notification bridge, hides related settings entries, locks payment/card " +
-        "and price-tracking preferences off through PrefService, and disables price-drop " +
-        "activities and the campaign receiver in the manifest.",
+    name = "Turn Off Wallet, Shopping and Offers",
+    description = "Turns off Edge Wallet, shopping price tracking and promotional campaign " +
+        "prompts, hides their settings, and blocks related notifications. Payment cards " +
+        "already saved on your device are not deleted.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

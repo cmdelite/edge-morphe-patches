@@ -22,8 +22,10 @@ Community [Morphe](https://morphe.software) patches for **Microsoft Edge on Andr
 
 A hard debloat, privacy and hardening pack for Edge: removes or neutralises telemetry and
 attribution, Copilot/AI and promotional surfaces, Rewards/MSN feed content, first-run and
-sign-in nagging, and several background or capability leaks. It also ships a companion
-Microsoft/Edge master filterlist for network-wide blocking.
+sign-in nagging, and several background or capability leaks. Optional patches also remove
+account sign-in, block promotional popups and let Edge install websites as standalone WebAPK
+apps without Microsoft's server. It also ships a companion Microsoft/Edge master filterlist
+for network-wide blocking.
 
 <a href="https://morphe.software/add-source?github=cmdelite/edge-morphe-patches">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
@@ -39,7 +41,7 @@ https://github.com/cmdelite/edge-morphe-patches
 
 | App | Package | Supported version | Status |
 | :--- | :--- | :--- | :--- |
-| Microsoft Edge (Stable) | `com.microsoft.emmx` | `159.0.4402.85` (versionCode `440208505`, arm64-v8a) | Verified by building the bundle and applying all patches to the stock APK with Morphe Desktop CLI 2.9.0. |
+| Microsoft Edge (Stable) | `com.microsoft.emmx` | `159.0.4402.85` (versionCode `440208505`, arm64-v8a) | Verified by building the bundle, applying default patches plus the new opt-in WebAPK, accounts and popups patches to the stock APK with Morphe Desktop CLI 2.9.0, and emulator checks on Android 16 (see [PLAN.md](PLAN.md) section 8 for the remaining renderer limitation). |
 
 The verified Stable APK has SHA-256
 `03E8CF84CB02914C0EECAD1830729671F807F025A1E4E9971F8157A3FCE1BF9C`.
@@ -64,10 +66,22 @@ require fingerprint updates.
   shopping and price-tracking campaigns, and shared links/Read Aloud. Each hides the
   related settings rows and orphans, locks the matching preferences through `PrefService`,
   and disables associated manifest components or hooks the relevant UI/bytecode.
+- **Sign-in removal and popup control (opt-in)** - *Remove Accounts and Sign-In* blocks Edge
+  sign-in, closes the sign-in screens and hides account settings rows; *Block Promotional
+  Popups* blocks Edge's promotional and upsell popups (rewards/widget campaigns, Edge upsell
+  overlays and Microsoft Autofill upsells) while keeping normal browser prompts such as
+  Delete browsing data. Both are opt-in.
+- **Standalone website apps (opt-in WebAPK)** - *Install Websites as Standalone Apps* lets
+  Edge build, locally sign and install a real WebAPK from the normal add-to-home-screen
+  install flow without Microsoft's WebAPK server, with a strict local-package validator,
+  registry metadata sync and the WebappLauncherActivity hand-off for Android 16 and older.
+  Android asks you to allow Edge to install unknown apps. Local build, install, launch and
+  validation were verified on the Android 16 emulator; live page rendering could not be
+  visually verified because of the AVD's renderer crash (see [PLAN.md](PLAN.md) section 8).
 - **Notifications and clutter** - stops Bing news/weather notifications, news/top-sites
   widgets and Edge Wallet notification updates; skips the first-run wizard; stops
   background-sync wakeups.
-- **Privacy defaults** - forces Do Not Track, Global Privacy Control, strict tracking
+- **Protect Your Privacy by Default** - forces Do Not Track, Global Privacy Control, strict tracking
   prevention and SmartScreen; disables acceptable ads and personalisation consent; resists
   preference overwrites through Edge's `PrefService`.
 - **Hardening** - removes legacy external-storage opt-in, disables cleartext traffic and
@@ -81,24 +95,26 @@ require fingerprint updates.
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v1.1.0](https://github.com/cmdelite/edge-morphe-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**21 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.1.0](https://github.com/cmdelite/edge-morphe-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**24 patches** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Microsoft Edge**](PATCHES.md#microsoft-edge-commicrosoftemmx) | 21 | `159.0.4402.85` | [`com.microsoft.emmx`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/) |
+| 1 | [**Microsoft Edge**](PATCHES.md#microsoft-edge-commicrosoftemmx) | 24 | `159.0.4402.85` | [`com.microsoft.emmx`](https://www.apkmirror.com/apk/microsoft-corporation/microsoft-edge/) |
 <!-- PATCHES_END -->
 
 - [PATCHES.md](PATCHES.md) contains the generated full list with descriptions and options.
-- **Default-enabled (8):** Telemetry elimination, Edge feature flag policy, Privacy defaults,
-  Skip first-run experience, Disable sign-in promos, Disable news notifications and widgets,
-  Disable Rewards and MSN news feed, Disable background sync wakeups.
-- **Opt-in (13):** Strip telemetry endpoints from native libraries and assets (dependency
-  of Telemetry elimination), Harden manifest network and storage settings, Remove
-  QUERY_ALL_PACKAGES permission, Change package name, Allow screenshots in Incognito,
-  Block motion sensors, Strip tracking parameters, Disable Play Store updates, Disable
-  Copilot and AI features, Disable NTP weather and cards, Disable Password Manager,
-  Disable shared links and Read Aloud, Disable Wallet, shopping and campaigns.
-- **`Change package name` options:** `packageName` (default `<original>.morphe`) and
+- **Default-enabled (8):** Stop Edge from Sending Usage Data, Turn Off Built-In Promotions
+  and AI, Protect Your Privacy by Default, Skip First-Time Setup, Hide Sign-In Promotions,
+  Turn Off News Alerts and Widgets, Turn Off Rewards and MSN News, Stop Background Sync
+  Wake-Ups.
+- **Opt-in (16):** Clean Tracking Addresses from Built-In Files (dependency of Stop Edge
+  from Sending Usage Data), Block Promotional Popups, Remove Accounts and Sign-In, Block
+  Insecure Network Connections, Hide Installed Apps from Edge, Install a Second Copy of
+  Edge, Allow Incognito Screenshots, Block Motion Sensors for Websites, Remove Tracking
+  from Shared Links, Stop Play Store from Updating Edge, Install Websites as Standalone
+  Apps, Turn Off Copilot and AI Features, Hide New Tab Weather and Cards, Turn Off Password
+  Manager, Hide Shared Links and Read Aloud, Turn Off Wallet, Shopping and Offers.
+- **`Install a Second Copy of Edge` options:** `packageName` (default `<original>.morphe`) and
   `appLabel` (optional display name).
 
 Read each patch description before enabling it: several opt-in patches deliberately trade a
@@ -142,20 +158,21 @@ class roles, telemetry hosts, native libraries, preferences, flags and manifest 
 opportunities. Static analysis only - no live accounts, TLS interception or device
 execution were used for the report.
 
-WebAPK/TWA findings for Edge 159 (including why true WebAPK installation on Android 16 is
-not implemented in v1.1.0) are recorded in
-[docs/webapk-findings.md](docs/webapk-findings.md), with the implementation plan in
-[PLAN.md](PLAN.md) and agent operating notes in [AGENTS.md](AGENTS.md).
+WebAPK/TWA findings for Edge 159 (including why Edge's stock installer has no WebAPK server
+on Android 16 and how the opt-in local WebAPK patch replaces that path) are recorded in
+[docs/webapk-findings.md](docs/webapk-findings.md), with implementation status and
+verification limits in [PLAN.md](PLAN.md) section 8 and agent operating notes in
+[AGENTS.md](AGENTS.md).
 
 ## Repository layout
 
 | Path | Purpose |
 | :--- | :--- |
 | `patches/` | Kotlin patch implementations, shared helpers and patch-list generator |
-| `extensions/` | Java extension classes injected by patches (`EdgePolicy`, `UrlStripper`) |
+| `extensions/` | Java extension classes injected by patches (`EdgePolicy`, `UrlStripper`, and the `webapk/` local WebAPK builder/validator) |
 | `filterlist/` | Master filterlist, builder, raw source snapshots and generated outputs |
 | `docs/` | Static reverse-engineering report and WebAPK/TWA findings |
-| `AGENTS.md`, `PLAN.md` | Agent operating guide and planned WebAPK implementation plan |
+| `AGENTS.md`, `PLAN.md` | Agent operating guide and WebAPK design/implementation record |
 | `.github/` | Release and issue workflows, issue templates, README generator |
 | `CREDITS.md` | Upstream projects, licenses and what was ported or referenced |
 | `NOTICE` | Morphe project naming and attribution notice |
@@ -175,6 +192,7 @@ filterlists under free or open terms.
 - [quantavil/edge-morphe-patches](https://github.com/quantavil/edge-morphe-patches) — original Edge Morphe patch scaffold and compatibility model; starting points for telemetry elimination, notification blocking, package renaming, and Play Store update pinning.
 - [weird-aftertaste/quetta-privacy-patches](https://github.com/weird-aftertaste/quetta-privacy-patches) — substring host rewriting to `.invalid` placeholders, native-library endpoint rewriting, resource-level manifest hardening, and `QUERY_ALL_PACKAGES` removal.
 - [beepboopmachine/brave-patches](https://github.com/beepboopmachine/brave-patches) — Brave-style package/branding cloning, background-wakeup suppression, motion-sensor blocking, Incognito screenshot support, and URL tracking-parameter stripping (`UrlStripper`).
+- [vortexnode/SBrowserX](https://github.com/vortexnode/SBrowserX) — local WebAPK architecture (build and sign locally, install through PackageInstaller, narrow validator hook) and the basis for the adapted APK v2 signer, binary AXML manifest writer and shell template layout in `app.edge.extension.webapk`; the Samsung-specific shell was replaced with an Edge/Chromium-contract shell.
 - [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template) and [MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches) — project scaffold, Gradle build logic, extension bundling, `PatchListGenerator`, release workflow, README/patches-list generator, issue templates, and the Morphe NOTICE terms.
 - [ReVanced/revanced-patches](https://github.com/ReVanced/revanced-patches) — original ReVanced lineage recorded by the Morphe/ReVanced notices preserved in this repository.
 
@@ -196,7 +214,7 @@ filterlists under free or open terms.
 - [matthewclso/chrome-morphe](https://github.com/matthewclso/chrome-morphe) — Chromium patch design and behavior-contract approach.
 - [Eziscar/Firefox-Enhanced](https://github.com/Eziscar/Firefox-Enhanced) — browser patch organization and debloat ideas.
 - [RainbowGravity/firefox-accent-patches](https://github.com/RainbowGravity/firefox-accent-patches) — patch-structure and documentation reference.
-- [vortexnode/SBrowserX](https://github.com/vortexnode/SBrowserX) — GPL-3.0 reference for local WebAPK architecture (signing, PackageInstaller flow, validator hooks); reviewed but not ported.
+- [Chromium WebAPK shell metadata contract](https://source.chromium.org/chromium/chromium/src/+/main:chrome/android/webapk/) — BSD-3-Clause reference for the `org.chromium.webapk.shell_apk.*` metadata keys and host-launcher contract; no Chromium code was copied and the minimal `app.edge.webapk.shell` DEX was written for this project.
 
 ### Verification tools
 

@@ -61,10 +61,10 @@ private fun MutableClass.shortCircuitMethod(name: String, returnType: String = "
 
 @Suppress("unused")
 val disableNewsNotificationsPatch = bytecodePatch(
-    name = "Disable news notifications and widgets",
-    description = "Stops Bing news/weather push notifications, news and top-sites home-screen " +
-        "widgets, and Edge Wallet notification updates. Push registration is completed " +
-        "with an empty token so Chromium's JNI callback lifetime checks stay satisfied.",
+    name = "Turn Off News Alerts and Widgets",
+    description = "Stops Bing news and weather notifications, the news and top-sites home " +
+        "screen widgets, and Edge Wallet notification updates. Other notifications and " +
+        "widgets are not affected.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

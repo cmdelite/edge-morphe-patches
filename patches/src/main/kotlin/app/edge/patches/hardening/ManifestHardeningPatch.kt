@@ -110,11 +110,11 @@ private fun hardenNetworkSecurityConfig(document: Document): Pair<Int, Int> {
  */
 @Suppress("unused")
 val manifestHardeningPatch = resourcePatch(
-    name = "Harden manifest network and storage settings",
-    description = "Removes legacy external storage opt-in, disables cleartext traffic, and " +
-        "hardens the manifest's networkSecurityConfig XML by disabling cleartext in base " +
-        "and domain configs and dropping trust in user-installed CAs. May break enterprise " +
-        "proxies that rely on user CAs.",
+    name = "Block Insecure Network Connections",
+    description = "Stops Edge from making unencrypted web connections and from trusting " +
+        "security certificates you installed yourself, and removes the old broad " +
+        "external-storage option. Workplace or home proxies that rely on your own " +
+        "certificates or local HTTP connections may stop working.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

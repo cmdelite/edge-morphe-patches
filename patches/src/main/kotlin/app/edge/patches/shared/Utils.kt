@@ -41,10 +41,22 @@ fun MutableClass.requireMethod(
     methods.firstOrNull { method ->
         method.name == name &&
             (returnType == null || method.returnType == returnType) &&
-            (parameters == null || method.parameterTypes.map { it.toString() } == parameters)
+            (parameters == null || method.matchesParameters(parameters))
     } ?: throw PatchException(
         "Required method $name in $type was not found (returnType=$returnType, parameters=$parameters)"
     )
+
+/**
+ * Compares parameter types without allocating a temporary list for every candidate method.
+ */
+private fun MutableMethod.matchesParameters(parameters: List<String>): Boolean {
+    val actual = parameterTypes
+    if (actual.size != parameters.size) return false
+    for (index in parameters.indices) {
+        if (actual[index].toString() != parameters[index]) return false
+    }
+    return true
+}
 
 /**
  * Returns the first method with [name] that also satisfies [predicate].

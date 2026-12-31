@@ -43,10 +43,10 @@ private fun MutableClass.hideOnFinishInflate(): Boolean {
 
 @Suppress("unused")
 val disableSignInPromosPatch = bytecodePatch(
-    name = "Disable sign-in promos",
-    description = "Hides the New Tab Page personalized sign-in promo and the recent-tabs " +
-        "sign-in promo, and disables their click handlers. User-initiated sign-in from " +
-        "Settings and the profile menu is left intact.",
+    name = "Hide Sign-In Promotions",
+    description = "Hides the sign-in suggestions on the New Tab page, including the " +
+        "personalized sign-in card and the recent-tabs prompt, and stops them from " +
+        "responding to taps. Signing in yourself from Settings or the profile menu still works.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

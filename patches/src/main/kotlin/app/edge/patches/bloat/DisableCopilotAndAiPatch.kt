@@ -33,11 +33,10 @@ private val copilotComponents = resourcePatch {
 
 @Suppress("unused")
 val disableCopilotAndAiPatch = bytecodePatch(
-    name = "Disable Copilot and AI features",
-    description = "Aggressively removes Copilot and Edge AI surfaces: pins Edge's Copilot " +
-        "gate methods to unavailable, hides AI and Copilot settings entries, locks " +
-        "Copilot preferences off through PrefService, and disables Copilot activities, " +
-        "services, receivers and file providers in the manifest.",
+    name = "Turn Off Copilot and AI Features",
+    description = "Turns off Copilot and other AI features in Edge, hides their settings, " +
+        "and disables the related screens and background services. Other browser features " +
+        "are left alone.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

@@ -218,7 +218,7 @@ local-signer hook must integrate with narrowly.
   86 `webapk`/`WebApk` string matches. Treat native code as mostly stock Chromium behavior;
   no native patch has been made for WebAPK.
 
-## 6. SBrowserX reference (read-only, unported)
+## 6. SBrowserX reference (read-only; signer/manifest/template layout adapted for Edge)
 
 Repository: `repos\vortexnode__SBrowserX` (Samsung Internet patch project; GPL-3.0 reference).
 It demonstrates a complete local WebAPK flow for Samsung's browser and is the closest
@@ -312,31 +312,52 @@ Key files:
 - AVD: `edge36`, Android 16 / SDK 36, `emulator-5554`, `sdk_gphone64_x86_64`.
 - v1.1.0 bloat patches were exercised successfully on this emulator for NTP, Settings,
   Accounts, Privacy and security, Accessibility, Microsoft services and NTP Page settings.
-- Chromium renderer crashes on this AVD: `Renderer process crash detected (code -1)` and
-  `libndk_translation.so berberis_HandleNoExec`. This prevents reliable visual verification
-  of live web-page rendering in Edge on this emulator. WebAPK container/launcher/activity
-  checks may still be testable; work around or document this limitation honestly.
+- Emulator GPU mode matters: `-gpu swiftshader_indirect` exits silently with code 1 shortly
+  after Edge UI is foregrounded; `-gpu host` keeps the emulator alive through Edge UI tests.
+- Even with `-gpu host`, Chromium renderer crashes on this AVD: `Renderer process crash
+  detected (code -1)` and `libndk_translation.so berberis_HandleNoExec` (arm64-v8a Edge under
+  x86_64 NDK translation). This prevents reliable visual verification of live web-page
+  rendering in Edge on this emulator.
+- WebAPK container/launcher/activity, build/sign/install and validator checks were verified;
+  live page rendering and the full Add-to-Home-screen tap flow remain unverified here. See
+  `PLAN.md` section 8 for the verified matrix.
 - No physical-device testing is in scope.
 
-## 8. Open questions for the implementation session
+## 8. Implementation outcome (2026-12-31)
 
-1. Exact Chromium WebAPK shell manifest metadata keys, activity/service class names, intent
-   filters, and `shellApkVersion` expected by Edge 159 `j120`/`WebappLauncherActivity`.
-2. Exact `WebappLauncherActivity` extras copied through `ac20.e`/`ac20.a-c` and required for
-   `WebappActivity` to show standalone UI without crashing.
-3. Whether the shell APK must embed `assets/webapk8.dex` (or a service class) for first
-   launch, or whether notification/IPC APIs are optional for initial installation.
-4. Exact `WebappRegistry` / `zz10` / `jb20` keys needed after local PackageInstaller success,
-   and how to clear pending state safely.
-5. Whether Edge declares `REQUEST_INSTALL_PACKAGES` and how PackageInstaller confirmation
-   behaves on Android 16 for Edge as installer.
-6. Best hook point in Edge's Add-to-Home-Screen UI (`AddToHomescreenCoordinator`,
-   `PwaUniversalInstallBottomSheetCoordinator`, or `WebApkInstaller.installWebApkAsync`) for
-   the opt-in local minting flow without breaking normal PWA/shortcut behavior.
-7. Signer strategy: persisted generated keypair in app-private storage vs embedded local key
-   (trade-offs: orphaned packages on data clear vs fixed certificate), and how updates or
-   reinstalls are handled.
-8. How to suppress or safely handle background WebAPK update checks for locally minted
-   packages without breaking official WebAPKs.
-9. Emulator workaround for the renderer crash (alternate AVD image/renderer flags) or a
-   documented test protocol limited to WebAPK install/launch/task container checks.
+The opt-in `Install Websites as Standalone Apps` patch and `app.edge.extension.webapk`
+implement the local WebAPK flow described above. Answers to the original open questions:
+
+1. The shell uses Chromium/Edge metadata keys (`org.chromium.webapk.shell_apk.startUrl`,
+   `scope`, `name`, `shortName`, `displayMode`, `orientation`, `themeColor`,
+   `backgroundColor`, `iconId`, `splashId`, `runtimeHost`, `runtimeHostApplicationName`,
+   `shellApkVersion`, `webManifestUrl`, `webManifestId`, `hasCustomName`, plus scope
+   scheme/host/port/pathPrefix) on a purpose-built minimal `app.edge.webapk.shell` DEX whose
+   `LauncherActivity` forwards to Edge `WebappLauncherActivity` with the package-name and
+   URL extras (no `splash_provided_by_webapk` extra).
+2. `WebappLauncherActivity` accepts `org.webapk.ACTION_START_WEBAPK` (and the Chromium
+   `ACTION_START_WEBAPP`) and launches `WebappActivity` in its own standalone task
+   (`webapp://` URL); the R8-built patched Edge verified this flow on the emulator.
+3. A minimal shell DEX is sufficient for installation and launch; `assets/webapk8.dex` is
+   not embedded in the shell.
+4. Registry sync hooks `WebappRegistry.g(String)` and writes `webapp_registry`,
+   `webapp_set` and per-ID `webapp_<id>` metadata using the same `ic20`/`jb20` classes Edge
+   uses.
+5. Edge declares `REQUEST_INSTALL_PACKAGES` as `uses-permission-sdk-23`; on the test build
+   the unknown-apps appop was granted (`appops set com.microsoft.emmx
+   REQUEST_INSTALL_PACKAGES allow`) and the system PackageInstaller confirmation completed.
+6. UI interception targets the add-to-homescreen install flow (type `2`) at `su0.a(...)Z` and
+   `AddToHomescreenCoordinator.a(I)V`; shortcut flow type `1` falls through to stock Edge.
+   Native `PwaBottomSheetController`/app-banner flows are not intercepted.
+7. The embedded RSA-2048 local keypair is documented and explicitly non-secret; its
+   certificate SHA-256 is
+   `5a28f966423e53f8240bcbc38de87f4de2a81493f135b48cdddb4058c5cac573`. The local
+   package name is deterministic (`com.microsoft.emmx.webapk.w<12 hex>`), so rebuilding the
+   same manifest/start URL keeps the same package identity.
+8. Local packages are not registered with any remote WebAPK server; Edge's stock update
+   path handles them as it handles a missing server and no local-specific update hook was
+   added.
+9. The renderer crash has no workaround on this AVD; verification is limited to build/sign,
+   PackageInstaller install, validator matrix, registry sync, launcher/activity/task checks
+   and static DEX/UI-hook inspection. This limitation is documented rather than worked
+   around.

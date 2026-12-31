@@ -21,11 +21,10 @@ private val logger = Logger.getLogger("DisableBackgroundSyncPatch")
 
 @Suppress("unused")
 val disableBackgroundSyncPatch = bytecodePatch(
-    name = "Disable background sync wakeups",
-    description = "Stops Chromium's BackgroundSyncBackgroundTaskScheduler from scheduling " +
-        "one-off background-sync wakeups and cancels any already-scheduled tasks. Saves " +
-        "battery and prevents background sync jobs; background sync in installed web apps " +
-        "stops working.",
+    name = "Stop Background Sync Wake-Ups",
+    description = "Stops Edge from scheduling background wake-ups to sync data and cancels " +
+        "sync jobs that were already scheduled. This saves battery, but background sync " +
+        "inside installed web apps will stop working.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

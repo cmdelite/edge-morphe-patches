@@ -3,8 +3,8 @@
   "version": "1.1.0",
   "patches": [
     {
-      "name": "Allow screenshots in Incognito",
-      "description": "Prevents Edge from setting FLAG_SECURE in Incognito and from disabling recents thumbnails, so screenshots and the recents preview keep working in Incognito tabs. This weakens Incognito's screenshot protection - opt-in only.",
+      "name": "Allow Incognito Screenshots",
+      "description": "Lets you take screenshots in Incognito tabs and shows Incognito tabs in the recent-apps preview. This removes Edge's screenshot protection for Incognito, so the app switcher and other apps can capture those tabs too.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -32,8 +32,8 @@
       "options": []
     },
     {
-      "name": "Block motion sensors",
-      "description": "Disables Chromium's PlatformSensorProvider so web pages cannot read accelerometer, gyroscope, magnetometer or orientation sensors. Sites that rely on motion controls or 360-degree video rotation will not work.",
+      "name": "Block Insecure Network Connections",
+      "description": "Stops Edge from making unencrypted web connections and from trusting security certificates you installed yourself, and removes the old broad external-storage option. Workplace or home proxies that rely on your own certificates or local HTTP connections may stop working.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -61,8 +61,240 @@
       "options": []
     },
     {
-      "name": "Change package name",
-      "description": "Clones Microsoft Edge under a new package name so it can be installed side by side with stock Edge. Rewrites the manifest package, provider authorities, custom permissions, task affinities, process names and instrumentation targets while keeping component class names in the original package. Defaults to <original package>.morphe when no package name is supplied.",
+      "name": "Block Motion Sensors for Websites",
+      "description": "Stops websites from reading your device's motion and orientation sensors, including the accelerometer, gyroscope and compass. Sites that rely on tilt controls, motion gestures or 360-degree video rotation will not work properly.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Block Promotional Popups",
+      "description": "Blocks Edge's promotional and upsell popups, including rewards and widget campaign sheets, Edge upsell overlays and Microsoft Autofill upsell prompts. Normal screens, permission prompts, downloads and autofill features still work.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Clean Tracking Addresses from Built-In Files",
+      "description": "Replaces usage-data, crash-reporting and advertising server addresses inside Edge's built-in libraries and bundled files with harmless unreachable addresses. It works together with Stop Edge from Sending Usage Data and can also be used on its own.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Installed Apps from Edge",
+      "description": "Stops Edge from asking Android for permission to see every app installed on your device, which improves privacy. Installed-app detection, some sharing suggestions and some work or school features may stop working properly.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide New Tab Weather and Cards",
+      "description": "Hides the weather widget, card strip and snippets on Edge's New Tab page, along with their related settings. Other parts of the New Tab page stay available unless you also turn them off with another patch.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Shared Links and Read Aloud",
+      "description": "Turns off Edge's shared links feature and the Read Aloud voice reader, and hides their settings entries. Shared links and text-to-speech reading inside Edge will not work.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Sign-In Promotions",
+      "description": "Hides the sign-in suggestions on the New Tab page, including the personalized sign-in card and the recent-tabs prompt, and stops them from responding to taps. Signing in yourself from Settings or the profile menu still works.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Install Websites as Standalone Apps",
+      "description": "Lets you install a website from Edge as its own app, with a home screen icon and a standalone window that opens without the address bar. The app is built and signed on your device; regular shortcuts and other Edge install flows still work as before.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Install a Second Copy of Edge",
+      "description": "Installs this patched Edge as a separate app so it can sit side by side with regular Edge. You can choose the app's internal package name and the name shown in your app list; by default the package name is the normal Edge one with .morphe added.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -109,124 +341,8 @@
       ]
     },
     {
-      "name": "Disable Copilot and AI features",
-      "description": "Aggressively removes Copilot and Edge AI surfaces: pins Edge's Copilot gate methods to unavailable, hides AI and Copilot settings entries, locks Copilot preferences off through PrefService, and disables Copilot activities, services, receivers and file providers in the manifest.",
-      "default": false,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable NTP weather and cards",
-      "description": "Aggressively removes New Tab Page widgets: forces the Edge weather widget GONE on every visibility update, forces NtpCardView and NtpCardCarouselView hidden, hides related settings entries, and locks ntp.show_cards / NTP snippet preferences off through PrefService.",
-      "default": false,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable Password Manager",
-      "description": "Aggressively removes Edge Password Manager and its autofill integration: stubs the password settings bridge, disables the autofill service and password activities in the manifest, hides password/autofill settings entries, and locks password-related preferences off through PrefService.",
-      "default": false,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable Play Store updates",
-      "description": "Disables Play Store updates by setting the manifest version code to the maximum allowed integer. The Play Store will no longer offer to update the app. This does not work reliably when the app is installed by mounting.",
-      "default": false,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable Rewards and MSN news feed",
-      "description": "Prevents the Microsoft Rewards referral page from being opened, blocks the MSN news feed WebView and thin/normal feed views from loading or showing content on the New Tab Page, hides the “News and more” tip button, and hides the personalized NTP card carousel.",
+      "name": "Protect Your Privacy by Default",
+      "description": "Turns on Do Not Track, Global Privacy Control, strict tracking prevention and SmartScreen, and turns off acceptable ads and personalized data consent. Edge cannot switch these protections back off behind your back.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -254,8 +370,8 @@
       "options": []
     },
     {
-      "name": "Disable Wallet, shopping and campaigns",
-      "description": "Aggressively removes Edge Wallet, shopping price-tracking and campaign surfaces: stubs the widget-pin campaign receiver, wallet notification manager and price-drop notification bridge, hides related settings entries, locks payment/card and price-tracking preferences off through PrefService, and disables price-drop activities and the campaign receiver in the manifest.",
+      "name": "Remove Accounts and Sign-In",
+      "description": "Blocks Microsoft account sign-in throughout Edge, hides account and sync settings, and closes sign-in pages as soon as they open. Browsing, profiles and Android system sign-in dialogs still work, and account data already on the device is not deleted.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -283,66 +399,8 @@
       "options": []
     },
     {
-      "name": "Disable background sync wakeups",
-      "description": "Stops Chromium's BackgroundSyncBackgroundTaskScheduler from scheduling one-off background-sync wakeups and cancels any already-scheduled tasks. Saves battery and prevents background sync jobs; background sync in installed web apps stops working.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable news notifications and widgets",
-      "description": "Stops Bing news/weather push notifications, news and top-sites home-screen widgets, and Edge Wallet notification updates. Push registration is completed with an empty token so Chromium's JNI callback lifetime checks stay satisfied.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Disable shared links and Read Aloud",
-      "description": "Aggressively removes Edge shared links and Read Aloud: disables shared-link feature detection and preloads, stubs the Read Aloud bridge and service start, hides related settings entries, locks Read Aloud preferences off through PrefService, and disables the shared-links activity and Read Aloud service in the manifest.",
+      "name": "Remove Tracking from Shared Links",
+      "description": "Removes tracking tags such as utm_ codes, gclid and fbclid from links you copy or share from Edge, and removes YouTube and Spotify si codes on those sites. Other links and clipboard text are left unchanged.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -370,8 +428,8 @@
       "options": []
     },
     {
-      "name": "Disable sign-in promos",
-      "description": "Hides the New Tab Page personalized sign-in promo and the recent-tabs sign-in promo, and disables their click handlers. User-initiated sign-in from Settings and the profile menu is left intact.",
+      "name": "Skip First-Time Setup",
+      "description": "Skips Edge's first-time welcome screens, setup wizard and sign-in introduction so the browser opens straight to browsing. You can still sign in later from Settings.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -399,8 +457,8 @@
       "options": []
     },
     {
-      "name": "Edge feature flag policy",
-      "description": "Disables Copilot/AI surfaces, promotional nudge flags, Rewards/Wallet flags, news-feed flags and sign-in trigger flags using a curated policy instead of a blanket boolean override. Kill switches that disable a feature when true are handled correctly. Performance and functional flags are left untouched.",
+      "name": "Stop Background Sync Wake-Ups",
+      "description": "Stops Edge from scheduling background wake-ups to sync data and cancels sync jobs that were already scheduled. This saves battery, but background sync inside installed web apps will stop working.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -428,8 +486,37 @@
       "options": []
     },
     {
-      "name": "Harden manifest network and storage settings",
-      "description": "Removes legacy external storage opt-in, disables cleartext traffic, and hardens the manifest's networkSecurityConfig XML by disabling cleartext in base and domain configs and dropping trust in user-installed CAs. May break enterprise proxies that rely on user CAs.",
+      "name": "Stop Edge from Sending Usage Data",
+      "description": "Stops Edge from sending usage, diagnostic and advertising data by turning off the related tracking code and replacing its data-collection addresses with unreachable ones. It also cleans matching addresses out of the browser's built-in files.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Stop Play Store from Updating Edge",
+      "description": "Stops the Play Store from offering or installing updates for Edge by making the app report the highest possible version number. This may not work if Edge was installed by mounting it into the system rather than as a normal app.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -457,8 +544,8 @@
       "options": []
     },
     {
-      "name": "Privacy defaults",
-      "description": "Locks privacy-friendly preferences through Edge's PrefService: enables Do Not Track, Global Privacy Control / Universal Opt-Out, tracking prevention and SmartScreen; forces strict tracking prevention; disables acceptable ads and personalization data consent; and restores those values whenever the browser tries to overwrite them.",
+      "name": "Turn Off Built-In Promotions and AI",
+      "description": "Switches off a curated set of Edge features related to Copilot and AI, Rewards and Wallet, news feeds, sign-in nudges and promotional prompts. Normal browser features and settings that pages depend on are left alone.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -486,8 +573,8 @@
       "options": []
     },
     {
-      "name": "Remove QUERY_ALL_PACKAGES permission",
-      "description": "Drops android.permission.QUERY_ALL_PACKAGES from the manifest, reducing app visibility. May degrade installed-app detection, sharing targets or enterprise integration features.",
+      "name": "Turn Off Copilot and AI Features",
+      "description": "Turns off Copilot and other AI features in Edge, hides their settings, and disables the related screens and background services. Other browser features are left alone.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -515,8 +602,8 @@
       "options": []
     },
     {
-      "name": "Skip first-run experience",
-      "description": "Skips the Edge first-run wizard, welcome page and sign-in onboarding by forcing the FRE decision helper to report that no first run is needed and marking first-run completion.",
+      "name": "Turn Off News Alerts and Widgets",
+      "description": "Stops Bing news and weather notifications, the news and top-sites home screen widgets, and Edge Wallet notification updates. Other notifications and widgets are not affected.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -544,8 +631,8 @@
       "options": []
     },
     {
-      "name": "Strip telemetry endpoints from native libraries and assets",
-      "description": "Rewrites telemetry, crash-reporting and attribution hostnames embedded in lib*.so files and assets (including the PDF bundle WebAssembly module) to equal-length non-resolvable '.invalid' placeholders. Used by Telemetry elimination, and safe to select on its own. Binary offsets and file sizes are preserved.",
+      "name": "Turn Off Password Manager",
+      "description": "Turns off Edge's built-in password manager and its autofill service, and hides the password and autofill settings. Passwords already saved on your device are not deleted.",
       "default": false,
       "category": null,
       "compatiblePackages": [
@@ -573,38 +660,38 @@
       "options": []
     },
     {
-      "name": "Strip tracking parameters",
-      "description": "Removes marketing, analytics and advertising tracking parameters (utm_*, gclid, fbclid, msclkid, ...) from URLs copied to the clipboard or shared from Edge's share sheet. YouTube/Spotify 'si' parameters are stripped only on those media hosts. Other URLs and clipboard contents are left unchanged.",
-      "default": false,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.microsoft.emmx",
-          "name": "Microsoft Edge",
-          "description": null,
-          "apkFileType": "APK",
-          "appIconColor": "#0F6CBD",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "159.0.4402.85",
-              "versionCodes": {
-                "ARM64_V8A": 440208505
-              },
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Telemetry elimination",
-      "description": "Neutralises Edge telemetry and attribution: rewrites every dex string containing Adjust, OneCollector, Vortex, AppCenter and MSN telemetry hosts to non-resolvable '.invalid' placeholders (including full URL literals), disables Adjust initialisation and tracking entry points, short-circuits the UMA recorder, and strips the matching endpoints from native lib*.so files, assets (including the PDF WebAssembly module) and raw dex string pools.",
+      "name": "Turn Off Rewards and MSN News",
+      "description": "Blocks Microsoft Rewards referral pages and hides Rewards entries, and stops the MSN news feed, its News and more tip and the personalized card strip from showing on the New Tab page. Other Edge features keep working.",
       "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.microsoft.emmx",
+          "name": "Microsoft Edge",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#0F6CBD",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "159.0.4402.85",
+              "versionCodes": {
+                "ARM64_V8A": 440208505
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Turn Off Wallet, Shopping and Offers",
+      "description": "Turns off Edge Wallet, shopping price tracking and promotional campaign prompts, hides their settings, and blocks related notifications. Payment cards already saved on your device are not deleted.",
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {

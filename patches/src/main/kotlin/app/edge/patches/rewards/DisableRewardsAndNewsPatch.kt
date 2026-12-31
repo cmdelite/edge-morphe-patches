@@ -35,11 +35,10 @@ private const val NEW_TAB_PAGE_V2_LAYOUT =
 
 @Suppress("unused")
 val disableRewardsAndNewsPatch = bytecodePatch(
-    name = "Disable Rewards and MSN news feed",
-    description = "Prevents the Microsoft Rewards referral page from being opened, blocks the " +
-        "MSN news feed WebView and thin/normal feed views from loading or showing content " +
-        "on the New Tab Page, hides the \u201cNews and more\u201d tip button, and hides the " +
-        "personalized NTP card carousel.",
+    name = "Turn Off Rewards and MSN News",
+    description = "Blocks Microsoft Rewards referral pages and hides Rewards entries, and " +
+        "stops the MSN news feed, its News and more tip and the personalized card strip " +
+        "from showing on the New Tab page. Other Edge features keep working.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

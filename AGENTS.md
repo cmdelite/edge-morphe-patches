@@ -9,8 +9,10 @@ This file is the operating guide for coding agents working in this repository. R
   `cmdelite`, GPL-3.0, source <https://github.com/cmdelite/edge-morphe-patches>.
 - Purpose: privacy, debloat, hardening and packaging patches for **Microsoft Edge Stable on
   Android**, plus a companion Microsoft/Edge network filterlist.
-- Current published version: `v1.1.0` (`gradle.properties` and `patches-list.json`), 21
-  patches for Edge Stable `159.0.4402.85`.
+- Published release: `v1.1.0` (`gradle.properties`), 21 patches for Edge Stable
+  `159.0.4402.85`. The unreleased working tree has 24 patches: it adds opt-in local WebAPK
+  support (`Install Websites as Standalone Apps`), `Remove Accounts and Sign-In` and
+  `Block Promotional Popups`, and renames every patch and description into plain language.
 - Target package: `com.microsoft.emmx`, versionCode `440208505`, arm64-v8a standalone APK.
 - Verified stock APK SHA-256:
   `03E8CF84CB02914C0EECAD1830729671F807F025A1E4E9971F8157A3FCE1BF9C`.
@@ -30,9 +32,9 @@ This file is the operating guide for coding agents working in this repository. R
    Optional targets may warn and skip, but an opt-in patch must genuinely modify the APK
    and its `description` must match what it does.
 4. **Preserve attribution.** Credit quantavil, Quetta (`weird-aftertaste`), Brave
-   (`beepboopmachine`), Morphe template/patches, ReVanced lineage and the filterlist sources
-   in code comments, `CREDITS.md`, `NOTICE` and README where relevant. Add credit for any
-   new upstream reference before porting its code.
+   (`beepboopmachine`), SBrowserX (`vortexnode`), Morphe template/patches, ReVanced lineage
+   and the filterlist sources in code comments, `CREDITS.md`, `NOTICE` and README where
+   relevant. Add credit for any new upstream reference before porting its code.
 5. **Preserve the README warning and AI disclosure.** README must keep the prominent
    AI-generated/experimental/use-at-own-risk warning and the full AI disclosure at the top.
 6. **Generated metadata must come from the tooling.** Run `generatePatchesList` after patch
@@ -44,9 +46,11 @@ This file is the operating guide for coding agents working in this repository. R
 8. **Testing is emulator-only.** Use the existing Android 16 AVD (`edge36`) and
    `emulator-5554`; physical phone targets are out of scope. Do not claim live runtime
    verification when only static/build checks were done.
-9. **Do not promise unimplemented features.** True WebAPKs on Android 16 and older are
-   **not implemented in v1.1.0**. The Edge `TwaInstaller` path is gated to SDK >= 37 and
-   `WebApkInstaller` is stubbed. Any README/CHANGELOG/patch claim must stay truthful.
+9. **Do not promise unverified features.** v1.1.0 did not implement true WebAPKs on
+   Android 16 and older. The unreleased working tree adds it as the opt-in
+   `Install Websites as Standalone Apps` patch; local build/install/launch/validation was
+   verified on the emulator, but live web-page rendering remains blocked by the emulator
+   renderer crash (see below). Any README/CHANGELOG/patch claim must stay truthful.
 10. **Commit and push before wrapping up** when the user asks for changes. Do not rewrite
     published tags/releases or force-push shared branches.
 
@@ -54,9 +58,9 @@ This file is the operating guide for coding agents working in this repository. R
 
 | Path | Role |
 | :--- | :--- |
-| `patches/src/main/kotlin/app/edge/patches/` | Kotlin Morphe patches grouped by domain: `ai`, `bloat`, `firstrun`, `hardening`, `manifest`, `misc`, `notifications`, `packagename`, `privacy`, `promos`, `rewards`, `shared`, `telemetry`, `updates` |
+| `patches/src/main/kotlin/app/edge/patches/` | Kotlin Morphe patches grouped by domain: `accounts`, `ai`, `bloat`, `firstrun`, `hardening`, `manifest`, `misc`, `notifications`, `packagename`, `popups`, `privacy`, `promos`, `rewards`, `shared`, `telemetry`, `updates` |
 | `patches/src/main/kotlin/app/edge/patches/shared/` | Shared fingerprints, hook/view helpers, manifest helpers, DEX/native host rewriting, constants |
-| `extensions/extension/src/main/java/app/edge/extension/` | Java code packaged into the extension bundle injected by patches: `EdgePolicy.java`, `UrlStripper.java` |
+| `extensions/extension/src/main/java/app/edge/extension/` | Java code packaged into the extension bundle injected by patches: `EdgePolicy.java`, `UrlStripper.java`, and the `webapk/` local WebAPK package |
 | `filterlist/` | Offline Microsoft/Edge master filterlist builder, raw snapshots, generated outputs |
 | `docs/` | Static reverse-engineering reports and WebAPK findings |
 | `.github/` | Release workflow, issue templates, README/PATCHES generator |
@@ -87,6 +91,20 @@ This file is the operating guide for coding agents working in this repository. R
 - News-feed rendering uses both `EdgeNtpFeedThinView` and `EdgeNtpFeedView`; patch both
   and force the flag off. The default Rewards/news patch also hides Rewards rows, removes
   the "News and more" tip, and handles `msEdgeAndroidThinWebViewMigration`.
+- Extra opt-in patches added in the unreleased working tree:
+  - `accounts/RemoveAccountsPatch.kt` (`Remove Accounts and Sign-In`): forces
+    `EdgeSignInManager.o()Z` true (the official `edge.block_signin.enabled` gate), stubs
+    `EdgeSignInActivity.Q1(int,Context)`/`R1(Context,int,pon)`, finishes
+    `EdgeSignInActivity`/`EdgeSignInFlowActivity` right after `super.onMAMCreate(Bundle)`,
+    and hides account settings rows via `EdgePolicy.hideAccountPreference`.
+  - `popups/DisablePopupsPatch.kt` (`Block Promotional Popups`): blocks only allowlisted
+    `id9` promo subclasses through `EdgePolicy.isBlockedPromoPopup` and returns early from
+    `EdgeUpsellBridge.showUpsell`; functional `id9` sheets such as Delete browsing data
+    must keep working.
+  - `misc/EnableLocalWebApkPatch.kt` (`Install Websites as Standalone Apps`): hooks the
+    WebAPK validator, add-to-homescreen install flow and `WebappRegistry`; extension code
+    lives in `extensions/extension/src/main/java/app/edge/extension/webapk/`. See
+    `PLAN.md` section 8 for verified behavior and limitations.
 
 ### Morphe / smali conventions and traps
 
@@ -140,24 +158,32 @@ only the listed patches; CLI lives at `%TEMP%\opencode\morphe-desktop-2.9.0-all.
 
 Emulator and evidence helpers:
 
-- ADB: `C:\Users\LOQ15IAX9\Android\sdk\platform-tools\adb.exe`; target
+- ADB: `<Android SDK>\platform-tools\adb.exe`; target
   `emulator-5554`, AVD `edge36` (Android 16 / SDK 36), active main activity
   `com.microsoft.ruby.Main`.
 - `%TEMP%\opencode\scan_apk_hosts.ps1 -Apk <apk> -Detailed` scans APK strings for stale
   telemetry hosts; prior v1.1.0 result was `TOTAL_ENTRIES_WITH_HITS=0`.
 - `%TEMP%\opencode\ui.ps1 -Action dump|tap -Text/-Id/-Desc ...` inspects/taps emulator UI.
-- Emulator limitation: Chromium renderer crashes (`Renderer process crash detected (code
-  -1)`, `libndk_translation.so berberis_HandleNoExec`), so live web-page rendering cannot
-  currently be visually verified on this AVD. UI shell/settings screens can still be
-  tested. State this limitation in reports.
-- Latest emulator-tested bloat build:
-  `C:\Users\LOQ15IAX9\AppData\Local\Temp\opencode\test-bloat-all7.apk` (21 patches; NTP,
-  Settings, Accounts, Privacy and security, Accessibility, Microsoft services and NTP Page
-  settings rendered without crashes and hid targeted rows).
+- Emulator renderer caveat: start the AVD with `-gpu host`
+  (`%TEMP%\opencode\emu-watch.ps1 -Gpu host -StartEdge`). `-gpu swiftshader_indirect`
+  silently exits with code 1 shortly after Edge UI is foregrounded. With `-gpu host`, Edge
+  UI/settings stay stable, but Chromium page rendering still crashes (`Renderer process
+  crash detected (code -1)`, `libndk_translation.so berberis_HandleNoExec`), so live
+  web-page rendering cannot be visually verified on this AVD. State this limitation in
+  reports.
+- Latest emulator-tested bloat build (v1.1.0, 21 patches):
+  `%TEMP%\opencode\test-bloat-all7.apk`.
+- Unreleased test builds in `%TEMP%\opencode\`: `edge-accounts3.apk` (accounts + first-run
+  skip), `edge-popups2.apk` (popups + first-run skip), `edge-webapk-final.apk` (WebAPK +
+  first-run skip, R8-processed extension); on-device WebAPK validation harness
+  `app.edge.webapk.test` (source under `%TEMP%\opencode\webapk-testapp\`).
 
-## WebAPK work starting point
+## WebAPK implementation notes
 
-Read `PLAN.md` and `docs/webapk-findings.md` first. Key facts live there:
+True local WebAPK support is implemented as the opt-in `Install Websites as Standalone Apps`
+patch in the unreleased working tree; read `PLAN.md` section 8 and
+`docs/webapk-findings.md` for the verified behavior, test matrix and remaining emulator
+renderer limitation. Key background facts:
 
 - Edge `WebApkInstaller.getWebApkServerUrl()` returns `""`; `installWebApkAsync(...)` only
   records pending registry state and reports success/error; `updateAsync(...)` always
@@ -173,11 +199,12 @@ Read `PLAN.md` and `docs/webapk-findings.md` first. Key facts live there:
 - Exported launch surface: `WebappLauncherActivity` with
   `com.google.android.apps.chrome.webapps.WebappManager.ACTION_START_WEBAPP` and
   `org.webapk.ACTION_START_WEBAPK`; alias `com.google.android.apps.chrome.webapps.WebappManager`.
-- `repos/vortexnode__SBrowserX` is an unported Samsung browser reference: it intercepts
+- `repos/vortexnode__SBrowserX` is a read-only Samsung browser reference: it intercepts
   `Tab.addShortcut`, builds/signs a local shell APK, hooks Samsung signature validation
   (`TinApkSignatureChecker.validate`), and hooks launcher/update paths. Its Samsung shell
-  metadata/classes are **not** Edge's Chromium shell contract; use it as architecture
-  reference only.
+  metadata/classes are **not** Edge's Chromium shell contract. The Edge extension's APK
+  signer, manifest writer and template layout are adapted from it with attribution in
+  `CREDITS.md`/`NOTICE`; never edit `repos/**`.
 
 ## Git, CI and releases
 

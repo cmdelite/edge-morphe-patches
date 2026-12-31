@@ -30,10 +30,10 @@ private fun ClassDef.hasBooleanMethod(name: String, parameters: List<String> = e
 
 @Suppress("unused")
 val skipFirstRunPatch = bytecodePatch(
-    name = "Skip first-run experience",
-    description = "Skips the Edge first-run wizard, welcome page and sign-in onboarding by " +
-        "forcing the FRE decision helper to report that no first run is needed and marking " +
-        "first-run completion.",
+    name = "Skip First-Time Setup",
+    description = "Skips Edge's first-time welcome screens, setup wizard and sign-in " +
+        "introduction so the browser opens straight to browsing. You can still sign in " +
+        "later from Settings.",
     default = true,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)

@@ -36,7 +36,7 @@ private const val ARRAY_LIST = "Ljava/util/ArrayList;"
 private const val URI = "Landroid/net/Uri;"
 private const val STRING = "Ljava/lang/String;"
 private const val TEXT_UTILS = "Landroid/text/TextUtils;"
-private const val SHARE_PARAMS_DESCRIPTOR = "Ldefpackage/h3u;"
+private const val SHARE_PARAMS_DESCRIPTOR = "Lh3u;"
 
 private val logger = Logger.getLogger("StripTrackingParamsPatch")
 
@@ -143,11 +143,10 @@ private fun BytecodePatchContext.hookShareTextGetter(classDef: ClassDef, method:
 
 @Suppress("unused")
 val stripTrackingParamsPatch = bytecodePatch(
-    name = "Strip tracking parameters",
-    description = "Removes marketing, analytics and advertising tracking parameters " +
-        "(utm_*, gclid, fbclid, msclkid, ...) from URLs copied to the clipboard or shared " +
-        "from Edge's share sheet. YouTube/Spotify 'si' parameters are stripped only on " +
-        "those media hosts. Other URLs and clipboard contents are left unchanged.",
+    name = "Remove Tracking from Shared Links",
+    description = "Removes tracking tags such as utm_ codes, gclid and fbclid from links you " +
+        "copy or share from Edge, and removes YouTube and Spotify si codes on those sites. " +
+        "Other links and clipboard text are left unchanged.",
     default = false,
 ) {
     compatibleWith(Constants.EDGE_COMPATIBILITY)
