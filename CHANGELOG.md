@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/cmdelite/edge-morphe-patches/compare/v1.1.0...v1.2.0) (2026-12-31)
+
+### ✨ New Features
+
+* add local WebAPK, account and popup patches ([018c9da](https://github.com/cmdelite/edge-morphe-patches/commit/018c9da447d7308ddbf6b74ef6a046af53a24950))
+
 ## [1.1.0](https://github.com/cmdelite/edge-morphe-patches/compare/v1.0.1...v1.1.0) (2026-12-30)
 
 ### ✨ New Features
