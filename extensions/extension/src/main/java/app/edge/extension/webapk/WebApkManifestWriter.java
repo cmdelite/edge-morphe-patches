@@ -189,7 +189,11 @@ public final class WebApkManifestWriter {
         writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.scope", cfg.scope);
         writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.name", cfg.name);
         writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.shortName", appLabel);
-        writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.displayMode", cfg.displayMode);
+        String displayMode = WebApkSiteInfo.normalizeDisplayMode(cfg.displayMode);
+        // Chromium resolves display_override/display before WebAPK metadata is written;
+        // WebappIntentDataProviderFactory only recognizes these normalized mode strings.
+        writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.displayMode",
+                displayMode != null ? displayMode : "standalone");
         writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.orientation", cfg.orientation);
         writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.webManifestUrl", cfg.manifestUrl);
         writeMetaStr(tree, pool, "org.chromium.webapk.shell_apk.themeColor", cfg.themeColor + "L");

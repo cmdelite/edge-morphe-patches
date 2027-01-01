@@ -15,6 +15,8 @@ import android.util.Log;
 import android.widget.Toast;
 
 import java.io.OutputStream;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -28,27 +30,64 @@ public final class WebApkInstaller {
     private static final String KEY_PENDING_TIME = "pending_time";
     private static final long PENDING_MAX_AGE_MS = 24L * 60L * 60L * 1000L;
     private static final long RESULT_TIMEOUT_MS = 15L * 60L * 1000L;
+    // Deduplicates rapid taps for the same page/manifest while a build is in flight;
+    // entries are removed in finally so failed attempts can be retried.
+    private static final Set<String> IN_FLIGHT = new HashSet<>();
 
     private WebApkInstaller() {}
 
     public static void installFromUrl(final Context context, final String url, final String title) {
+        installFromUrl(context, url, title, null);
+    }
+
+    public static void installFromUrl(final Context context, final String url, final String title,
+            final String manifestUrl) {
         final Context app = context.getApplicationContext() != null
                 ? context.getApplicationContext() : context;
-        Thread thread = new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    WebApkSiteInfo info = WebApkFetcher.fetch(url, title);
-                    byte[] apk = WebApkBuilder.buildApk(app, info);
-                    String packageName = WebApkBuilder.packageNameFor(app, info);
-                    installApk(app, packageName, apk);
-                } catch (Throwable t) {
-                    Log.e(TAG, "Local WebAPK build failed", t);
-                    toast(app, "Could not create WebAPK: " + t.getMessage());
-                }
+        final String key = inFlightKey(url, manifestUrl);
+        synchronized (IN_FLIGHT) {
+            if (!IN_FLIGHT.add(key)) {
+                Log.i(TAG, "Local WebAPK install already in progress for " + url);
+                return;
             }
-        }, "EdgeWebApkBuild");
-        thread.start();
+        }
+        try {
+            Thread thread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        WebApkSiteInfo info = WebApkFetcher.fetch(url, title, manifestUrl);
+                        byte[] apk = WebApkBuilder.buildApk(app, info);
+                        String packageName = WebApkBuilder.packageNameFor(app, info);
+                        installApk(app, packageName, apk);
+                    } catch (Throwable t) {
+                        Log.e(TAG, "Local WebAPK build failed", t);
+                        toast(app, "Could not create WebAPK: " + t.getMessage());
+                    } finally {
+                        synchronized (IN_FLIGHT) {
+                            IN_FLIGHT.remove(key);
+                        }
+                    }
+                }
+            }, "EdgeWebApkBuild");
+            thread.start();
+        } catch (RuntimeException | Error e) {
+            synchronized (IN_FLIGHT) {
+                IN_FLIGHT.remove(key);
+            }
+            throw e;
+        }
+    }
+
+    private static String inFlightKey(String url, String manifestUrl) {
+        String canonical = WebApkPackageValidator.canonicalizeUrl(url);
+        if (canonical == null) canonical = url == null ? "" : url;
+        String override = "";
+        if (manifestUrl != null && !manifestUrl.trim().isEmpty()) {
+            String resolved = WebApkPackageValidator.resolveUrl(canonical, manifestUrl);
+            override = resolved != null ? resolved : manifestUrl.trim();
+        }
+        return canonical + "\n" + override;
     }
 
     private static void toast(final Context context, final String message) {

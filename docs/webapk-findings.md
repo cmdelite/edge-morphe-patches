@@ -1,9 +1,10 @@
 # Edge 159 WebAPK and TWA Static Findings
 
 Target: Microsoft Edge Stable `159.0.4402.85`, `com.microsoft.emmx`, versionCode
-`440208505`, arm64-v8a standalone APK. Static analysis only plus the emulator limitation
-noted below. This file records the evidence behind `PLAN.md`; true local WebAPKs are **not**
-implemented in v1.1.0.
+`440208505`, arm64-v8a standalone APK. Static analysis plus the emulator limitation noted
+below. This file records the evidence behind `PLAN.md`. True local WebAPKs are **not**
+implemented in v1.1.0; v1.2.0 shipped the opt-in local implementation (section 8), and the
+unreleased site-triggered follow-up is documented in section 9.
 
 Analysis inputs (paths are local work directories, not repository content):
 
@@ -351,9 +352,10 @@ implement the local WebAPK flow described above. Answers to the original open qu
    install button (`PwaBottomSheetController.onClick`, stock `J.N.VJO(0x11f, ...)`) and the
    app-banner dialog action (`qt.m`, stock `J.N.VJO(0x11e, ...)`, gated to WebAPK app types
    `1`/`3`). Shortcut flow type `1`, other app types, unsafe URLs or unresolved contexts call
-   the stock native entry through reflection. These site-triggered hooks compile, patch a
-   stock APK, and were confirmed in the patched DEX (`dexdump`); on-device hook testing was
-   not completed at this checkpoint.
+   the stock native entry through reflection. The v1.2.0 extension had these hooks verified in
+   built DEX; the unreleased site-triggered follow-up added page-selected manifest resolution,
+   `display_override`, and in-flight deduplication, verified on the emulator through the
+   in-process instrumentation harness (see section 9).
 7. The embedded RSA-2048 local keypair is documented and explicitly non-secret; its
    certificate SHA-256 is
    `5a28f966423e53f8240bcbc38de87f4de2a81493f135b48cdddb4058c5cac573`. The local
@@ -363,6 +365,89 @@ implement the local WebAPK flow described above. Answers to the original open qu
    path handles them as it handles a missing server and no local-specific update hook was
    added.
 9. The renderer crash has no workaround on this AVD; verification is limited to build/sign,
-   PackageInstaller install, validator matrix, registry sync, launcher/activity/task checks
-   and static DEX/UI-hook inspection. This limitation is documented rather than worked
-   around.
+   PackageInstaller install, validator matrix, registry sync, launcher/activity/task checks,
+   static DEX inspection and in-process instrumentation hook tests. This limitation is
+   documented rather than worked around.
+
+## 9. Site-triggered install follow-up (2027-01-01, unreleased)
+
+### Implemented
+
+- `WebApkUiHook` resolves the manifest link actually selected by the page before installing:
+  it reflectively invokes `WebContents.I1(String, JavaScriptCallback)` with
+  `(function(){try{var l=document.querySelector('link[rel="manifest"]');return {href:l&&l.href?l.href:''};}catch(e){return {href:''};}})()`,
+  parses the callback's JSON/plain-string result, and passes the href to the 4-arg
+  `WebApkInstaller.installFromUrl(context, canonicalUrl, title, href)`. A daemon worker
+  (`EdgeLocalWebApkManifest`) waits up to 1200 ms, so the click handler returns immediately and
+  the install falls back to the 3-arg page-URL path if JavaScript is unavailable or times out.
+  `WebContents.I1` invokes native `J/N->VJOO(0x66, ...)`; the Java `JavaScriptCallback`
+  interface has a single `a(String)` method.
+- `WebApkFetcher.fetch(pageUrl, fallbackTitle, manifestUrlOverride)` tries the page-selected
+  manifest override first and then extracts `<link rel="manifest">` from the raw HTML, keeping
+  strict same-origin URL/redirect checks and JSON parsing for both.
+- `display_override` is resolved before `display` using Chromium's Android supported modes
+  (`browser`, `minimal-ui`, `standalone`, `fullscreen`); `window-controls-overlay` and unknown
+  entries are skipped, and `WebApkManifestWriter` normalizes `displayMode` to one of those
+  modes or `standalone`.
+- `WebApkInstaller.installFromUrl` deduplicates concurrent in-flight installs by canonical page
+  URL + resolved manifest override (synchronized `IN_FLIGHT`, cleared in `finally`).
+
+### Verified on emulator (custom in-process instrumentation harness)
+
+- Built patched APK (`edge-webapk-sitehooks2.apk`) contained `Using page-selected manifest` in
+  `classes7.dex`; `:patches:build` and host `PureTests` passed.
+- Harness default + extra tests (`preflight`, `remember`, `pwa`, `pwaWc`, `mediator1`,
+  `mediator3`) all passed (`pass=6 fail=0 skip=0`): each intercepted flow returned takeover,
+  built a local APK, updated pending preferences, and created a fresh `PackageInstaller`
+  session. `mediator1` used appType `1` and `mediator3` used appType `3`.
+- `pwaManifest` passed: `WebContents.I1` called with the manifest script, callback invoked with
+  `{"href":"https://comix.li/pwa/manifest.fullscreen.json?v3"}`, hook logged
+  `Using page-selected manifest ...`, pending became
+  `com.microsoft.emmx.webapk.w88bae376036c@1798820820092`, and new session id `1658082947` for
+  `com.microsoft.emmx.webapk.w88bae376036c` was observed. The harness uses a JDK proxy
+  implementing Edge's `WebContents` to simulate the callback; it does not render a live page.
+- Package hash checks: `/pwa/manifest.json?v3` -> `com.microsoft.emmx.webapk.wb1a0d0a00249`,
+  `/pwa/manifest.fullscreen.json?v3` -> `com.microsoft.emmx.webapk.w88bae376036c`, and
+  `/manifest.json?v3` -> `com.microsoft.emmx.webapk.w9ba188e11868` (no collisions).
+- Unknown-sources denial: `REQUEST_INSTALL_PACKAGES` deny produced the system
+  `PackageInstallerActivity` security message with Cancel/Settings; Settings opened
+  `com.android.settings/.spa.SpaActivity` showing "Allow from this source" for Edge; Cancel
+  returned without install; the appop was restored to `allow`.
+
+### Remaining limitations / findings
+
+- Page JS completion: the hooks skip stock `J.N.VJO(0x11f)`/`J.N.VJO(0x11e)`, so the page's
+  `beforeinstallprompt` `prompt()`/`userChoice` promise stays pending and `appinstalled` is not
+  fired on intercepted paths. Upstream Chromium 159 resolves the promise only on
+  `SendBannerAccepted`/`SendBannerDismissed`, and `AddToHomescreenInstaller::Install` ->
+  `INSTALL_REQUEST_FINISHED` -> `AppBannerManagerAndroid::OnInstallEvent` ->
+  `SendBannerAccepted`/`OnInstall` -> `InstallationService::OnInstall` dispatches
+  `appinstalled`. No clean Java-callable completion API was found. Calling stock native VJO in
+  addition would also invoke stock `WebApkInstallService`/`WebApkInstaller`; with
+  `getWebApkServerUrl() == ""`, upstream behavior implies `SERVER_URL_INVALID`, in-progress then
+  cancel/failure notification, pending registry placeholder, possible fallback shortcut and a
+  page console error (`Failed to install WebAPK for '<manifest_id>'`), though exact Edge native
+  behavior is unverified. This was not implemented.
+- `chrome://webapks` mismatch: `WebApkHandlerDelegate.retrieveWebAPKs()` lists installed local
+  packages because patched `j120.d` returns `3`, then binds `org.webapk.IDENTITY_SERVICE_API`
+  (`er5.a`). The local shell has no identity service and `shellApkVersion=146` skips the legacy
+  metadata fallback in `vz10`, so `runtimeHost` stays null and the page remains structurally
+  mismatched. Not fixed; local packages still launch/uninstall normally.
+- Play Store minting: Edge 159's `WebApkInstaller` stub has no Play Store launch intent
+  (`getWebApkServerUrl()` returns `""`; `installWebApkAsync` stores a pending registry entry,
+  checks `z7o.f(str)`, and calls `a(0)`/`a(3)` plus `WebApk.Install.GooglePlayInstallResult`
+  telemetry; `updateAsync` always calls `a(3)`). No `market://` or `com.android.vending` WebAPK
+  path was found in the stub/Java code. Stock Chromium's Play Store handoff is a downstream
+  `GooglePlayWebApkInstallDelegate`; its concrete implementation and exact Play Store launch
+  intent are absent from OSS Chromium and not present in Edge's Java stub. The source of the
+  user's reported Play Store minting is still unconfirmed.
+- Unknown-sources confirmation is system UI (`PackageInstallerActivity` -> Settings); not
+  replaced.
+- Package naming ignores a declared `manifest.id`: `manifestId = sha256(manifestUrl + "\n" +
+  startUrl)` and the package suffix is the first 12 hex of
+  `sha256(manifestId + "\n" + startUrl)`. Comix's standalone/fullscreen/root manifests coexist;
+  moving the same app to a new manifest URL creates a new package instead of updating the old
+  one.
+- Renderer limitation unchanged: arm64 Edge renderers crash on the x86_64 AVD
+  (`libndk_translation.so berberis_HandleNoExec`), so live page rendering and real on-page
+  clicks remain unverified. No physical-device verification; emulator-only.

@@ -59,6 +59,16 @@ public final class WebApkFetcher {
         }
     }
 
+    private static final class FetchedManifest {
+        final String url;
+        final JSONObject json;
+
+        FetchedManifest(String url, JSONObject json) {
+            this.url = url;
+            this.json = json;
+        }
+    }
+
     private static final class IconCandidate {
         final String url;
         final int score;
@@ -137,6 +147,11 @@ public final class WebApkFetcher {
     }
 
     public static WebApkSiteInfo fetch(String pageUrl, String fallbackTitle) throws Exception {
+        return fetch(pageUrl, fallbackTitle, null);
+    }
+
+    public static WebApkSiteInfo fetch(String pageUrl, String fallbackTitle, String manifestUrlOverride)
+            throws Exception {
         String initialPage = WebApkPackageValidator.canonicalizeUrl(pageUrl);
         if (initialPage == null) {
             throw new IllegalArgumentException("Unsupported URL");
@@ -157,23 +172,12 @@ public final class WebApkFetcher {
         info.title = pageTitle.isEmpty() ? fallback : pageTitle;
         if (info.title == null) info.title = "";
 
-        String manifestHref = extractManifestHref(html);
-        JSONObject manifest = null;
-        if (manifestHref != null) {
-            try {
-                String manifestUrl = WebApkPackageValidator.resolveUrl(baseUrl, manifestHref);
-                if (manifestUrl != null && sameOrigin(baseUrl, manifestUrl)) {
-                    HttpResult res = httpGet(manifestUrl, 512 * 1024);
-                    if (sameOrigin(baseUrl, res.url)) {
-                        manifest = new JSONObject(res.text());
-                        info.manifestUrl = res.url;
-                    }
-                }
-            } catch (Throwable ignored) {
-                manifest = null;
-                info.manifestUrl = null;
-            }
+        FetchedManifest fetched = fetchManifest(baseUrl, manifestUrlOverride);
+        if (fetched == null) {
+            fetched = fetchManifest(baseUrl, extractManifestHref(html));
         }
+        JSONObject manifest = fetched == null ? null : fetched.json;
+        if (fetched != null) info.manifestUrl = fetched.url;
         if (manifest == null) {
             info.manifestUrl = baseUrl;
             info.startUrl = baseUrl;
@@ -222,11 +226,7 @@ public final class WebApkFetcher {
         info.shortName = shortName;
         if (info.title.isEmpty()) info.title = name;
 
-        String display = manifest.optString("display", "standalone").toLowerCase(Locale.ROOT);
-        if (display.equals("fullscreen") || display.equals("standalone")
-                || display.equals("minimal-ui") || display.equals("browser")) {
-            info.displayMode = display;
-        }
+        info.displayMode = resolveDisplayMode(manifest);
         String orientation = manifest.optString("orientation", "natural").toLowerCase(Locale.ROOT);
         if (orientation.equals("any") || orientation.equals("natural")
                 || orientation.equals("landscape") || orientation.equals("landscape-primary")
@@ -251,6 +251,39 @@ public final class WebApkFetcher {
             info.iconPng = generateLetterIcon(info.name, info.themeColor);
         }
         return info;
+    }
+
+    /** Same-origin fetch/parse of one manifest reference; null on any failure. */
+    private static FetchedManifest fetchManifest(String baseUrl, String reference) {
+        if (reference == null || reference.trim().isEmpty()) return null;
+        try {
+            String manifestUrl = WebApkPackageValidator.resolveUrl(baseUrl, reference);
+            if (manifestUrl == null || !sameOrigin(baseUrl, manifestUrl)) return null;
+            HttpResult res = httpGet(manifestUrl, 512 * 1024);
+            if (!sameOrigin(baseUrl, res.url)) return null;
+            return new FetchedManifest(res.url, new JSONObject(res.text()));
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Resolves display_override before display, matching Chromium's Android WebAPK behavior:
+     * window-controls-overlay is ignored on Android and the first supported mode wins;
+     * missing or unsupported values keep the standalone default.
+     */
+    private static String resolveDisplayMode(JSONObject manifest) {
+        JSONArray override = manifest.optJSONArray("display_override");
+        if (override != null) {
+            for (int i = 0; i < override.length(); i++) {
+                String candidate = WebApkSiteInfo.normalizeDisplayMode(
+                        override.optString(i, ""));
+                if (candidate != null) return candidate;
+            }
+        }
+        String display = WebApkSiteInfo.normalizeDisplayMode(
+                manifest.optString("display", ""));
+        return display != null ? display : "standalone";
     }
 
     private static int iconSizeScore(String sizes) {

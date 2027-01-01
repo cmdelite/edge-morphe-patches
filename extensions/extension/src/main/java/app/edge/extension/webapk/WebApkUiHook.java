@@ -6,11 +6,19 @@ import android.util.Log;
 import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import org.json.JSONObject;
+import org.json.JSONTokener;
 
 /**
  * UI-flow interception for the local WebAPK installer.
@@ -41,6 +49,18 @@ public final class WebApkUiHook {
 
     private static final String NATIVE_BRIDGE_CLASS = "J.N";
     private static final String NATIVE_BRIDGE_METHOD = "VJO";
+
+    /**
+     * Ask the live page for the manifest link it actually selected. Install pages can swap
+     * the manifest link client-side (Comix switches between standalone and fullscreen
+     * manifests via ?mode=fullscreen), so fetching the raw HTML would pick the wrong manifest.
+     * The callback receives a JSON object; if the renderer is unavailable the timeout below
+     * falls back to the raw HTML manifest extraction in WebApkFetcher.
+     */
+    private static final String MANIFEST_HREF_SCRIPT =
+            "(function(){try{var l=document.querySelector('link[rel=\"manifest\"]');"
+                    + "return {href:l&&l.href?l.href:''};}catch(e){return {href:''};}})()";
+    private static final long MANIFEST_RESOLVE_TIMEOUT_MS = 1200L;
 
     /**
      * WindowAndroid -> WebContents for the app-banner dialog flow. Both sides are weak so a
@@ -77,7 +97,7 @@ public final class WebApkUiHook {
         } catch (Throwable t) {
             Log.w(TAG, "Unable to read tab URL/title for local WebAPK", t);
         }
-        return startLocalInstall(context, url, title);
+        return startLocalInstall(context, url, title, null);
     }
 
     /**
@@ -107,7 +127,7 @@ public final class WebApkUiHook {
         } catch (Throwable t) {
             Log.w(TAG, "Unable to read coordinator URL/title for local WebAPK", t);
         }
-        return startLocalInstall(context, url, title);
+        return startLocalInstall(context, url, title, webContents);
     }
 
     /**
@@ -148,7 +168,8 @@ public final class WebApkUiHook {
             if (context == null) {
                 context = contextFromWebContents(webContents);
             }
-            handled = startLocalInstall(context, webContentsUrl(webContents), webContentsTitle(webContents));
+            handled = startLocalInstall(
+                    context, webContentsUrl(webContents), webContentsTitle(webContents), webContents);
         } catch (Throwable t) {
             Log.w(TAG, "Unable to intercept PWA bottom-sheet install", t);
         }
@@ -186,7 +207,7 @@ public final class WebApkUiHook {
                 if (title == null || title.trim().isEmpty()) {
                     title = webContentsTitle(webContents);
                 }
-                handled = startLocalInstall(context, webContentsUrl(webContents), title);
+                handled = startLocalInstall(context, webContentsUrl(webContents), title, webContents);
             }
         } catch (Throwable t) {
             Log.w(TAG, "Unable to intercept add-to-homescreen dialog install", t);
@@ -196,23 +217,148 @@ public final class WebApkUiHook {
         }
     }
 
-    private static boolean startLocalInstall(Context context, String url, String title) {
+    private static boolean startLocalInstall(
+            final Context context, String url, final String title, Object webContents) {
         if (context == null) {
             return false;
         }
         // Only take over the install flow for safe public http(s) URLs the fetcher can
         // actually handle; otherwise leave stock Edge's flow untouched.
-        String canonicalUrl = WebApkPackageValidator.canonicalizeUrl(url);
+        final String canonicalUrl = WebApkPackageValidator.canonicalizeUrl(url);
         if (canonicalUrl == null) {
             return false;
         }
+        if (webContents == null) {
+            try {
+                WebApkInstaller.installFromUrl(context, canonicalUrl, title);
+                return true;
+            } catch (Throwable t) {
+                Log.e(TAG, "Unable to start local WebAPK install", t);
+                return false;
+            }
+        }
+
+        final CountDownLatch latch = new CountDownLatch(1);
+        final String[] manifestHref = new String[1];
+        final AtomicBoolean delivered = new AtomicBoolean(false);
         try {
-            WebApkInstaller.installFromUrl(context, canonicalUrl, title);
-            return true;
+            if (!requestManifestHref(webContents, manifestHref, latch, delivered)) {
+                WebApkInstaller.installFromUrl(context, canonicalUrl, title);
+                return true;
+            }
         } catch (Throwable t) {
-            Log.e(TAG, "Unable to start local WebAPK install", t);
+            Log.w(TAG, "Unable to query page manifest link, using page URL", t);
+            try {
+                WebApkInstaller.installFromUrl(context, canonicalUrl, title);
+                return true;
+            } catch (Throwable installError) {
+                Log.e(TAG, "Unable to start local WebAPK install", installError);
+                return false;
+            }
+        }
+
+        // The JavaScript callback is delivered on the UI thread; wait on a worker so the
+        // click handler returns immediately. The timeout keeps installs working when the
+        // renderer cannot run JavaScript (for example the x86_64 emulator).
+        Thread worker = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    latch.await(MANIFEST_RESOLVE_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException ignored) {
+                    // Fall through with whatever was resolved.
+                }
+                String href = manifestHref[0];
+                if (href != null && !href.trim().isEmpty()) {
+                    Log.i(TAG, "Using page-selected manifest " + href);
+                }
+                try {
+                    WebApkInstaller.installFromUrl(context, canonicalUrl, title, href);
+                } catch (Throwable t) {
+                    Log.e(TAG, "Unable to start local WebAPK install", t);
+                }
+            }
+        }, "EdgeLocalWebApkManifest");
+        worker.setDaemon(true);
+        worker.start();
+        return true;
+    }
+
+    /**
+     * Invokes {@code WebContents.I1(script, JavaScriptCallback)} reflectively so the
+     * extension does not compile against Edge's Chromium classes. Returns false if the
+     * WebContents implementation does not expose the expected evaluation method.
+     */
+    private static boolean requestManifestHref(
+            Object webContents,
+            final String[] manifestHref,
+            final CountDownLatch latch,
+            final AtomicBoolean delivered) throws Exception {
+        ClassLoader loader = WebApkUiHook.class.getClassLoader();
+        Class<?> callbackType = Class.forName(
+                "org.chromium.content_public.browser.JavaScriptCallback", false, loader);
+        Class<?> webContentsType = Class.forName(
+                "org.chromium.content_public.browser.WebContents", false, loader);
+        if (!webContentsType.isInstance(webContents)) {
             return false;
         }
+        Object callback = Proxy.newProxyInstance(
+                loader,
+                new Class<?>[] {callbackType},
+                new InvocationHandler() {
+                    @Override
+                    public Object invoke(Object proxy, Method method, Object[] args) {
+                        if (method.getDeclaringClass() == Object.class) {
+                            if ("equals".equals(method.getName())) {
+                                return Boolean.valueOf(proxy == args[0]);
+                            }
+                            if ("hashCode".equals(method.getName())) {
+                                return Integer.valueOf(System.identityHashCode(proxy));
+                            }
+                            if ("toString".equals(method.getName())) {
+                                return "EdgeLocalWebApkManifestCallback";
+                            }
+                        }
+                        if (args != null && args.length == 1 && args[0] instanceof String
+                                && delivered.compareAndSet(false, true)) {
+                            manifestHref[0] = parseManifestHref((String) args[0]);
+                            latch.countDown();
+                        }
+                        return null;
+                    }
+                });
+        Method evaluate = webContentsType.getMethod("I1", String.class, callbackType);
+        evaluate.invoke(webContents, MANIFEST_HREF_SCRIPT, callback);
+        return true;
+    }
+
+    private static String parseManifestHref(String result) {
+        if (result == null) {
+            return null;
+        }
+        String trimmed = result.trim();
+        if (trimmed.isEmpty() || "null".equals(trimmed)) {
+            return null;
+        }
+        try {
+            Object parsed = new JSONTokener(trimmed).nextValue();
+            String href = null;
+            if (parsed instanceof JSONObject) {
+                href = ((JSONObject) parsed).optString("href", "");
+            } else if (parsed instanceof String) {
+                href = (String) parsed;
+            }
+            if (href != null) {
+                href = href.trim();
+                return href.isEmpty() ? null : href;
+            }
+        } catch (Throwable ignored) {
+            // Fall through to the plain-string check.
+        }
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+        return null;
     }
 
     private static Context asContext(Object value) {

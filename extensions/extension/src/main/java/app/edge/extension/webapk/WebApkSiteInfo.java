@@ -2,6 +2,7 @@ package app.edge.extension.webapk;
 
 import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /** Sanitized website metadata used to mint a local WebAPK. */
 public final class WebApkSiteInfo {
@@ -36,5 +37,16 @@ public final class WebApkSiteInfo {
     public static String localPackageName(String hostPackage, String manifestId, String startUrl) {
         String hash = sha256Hex(manifestId + "\n" + startUrl);
         return hostPackage + ".webapk.w" + hash.substring(0, 12);
+    }
+
+    /** Normalizes a Chromium WebAPK display mode, or returns null for unsupported values. */
+    static String normalizeDisplayMode(String value) {
+        if (value == null) return null;
+        String mode = value.trim().toLowerCase(Locale.ROOT);
+        if (mode.equals("fullscreen") || mode.equals("standalone")
+                || mode.equals("minimal-ui") || mode.equals("browser")) {
+            return mode;
+        }
+        return null;
     }
 }
